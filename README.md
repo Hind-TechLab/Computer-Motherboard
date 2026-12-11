@@ -1,8 +1,11 @@
 # Computer Motherboard · Hind-TechLab
 
-An interactive, bilingual (English / العربية) educational web presentation about computer motherboards,
-built for diploma-level electronics engineering students. Pure HTML, CSS and JavaScript — no build step,
-no external dependencies, works offline and on GitHub Pages.
+An interactive, bilingual (English / العربية) 16:9 presentation about computer motherboards for
+diploma-level electronics engineering students. Plain HTML, CSS and JavaScript: no build step and no
+external requests, so it runs offline and on GitHub Pages.
+
+All graphics are original SVG drawn in code (`js/board.js`, `js/widgets.js`). The site contains no
+photographs or slide images.
 
 ## Run locally
 
@@ -11,59 +14,60 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-Or open `index.html` directly in a browser.
-
 ## Publish with GitHub Pages
 
-Settings → Pages → *Deploy from a branch* → `main` / root. The site entry point is `index.html`
-(`.nojekyll` is included so every asset is served as-is).
+Settings → Pages → *Deploy from a branch* → `main` / root. The entry point is `index.html`.
 
-## What's inside (22 scenes)
+## Presentation layout
 
-| # | Scene | Interaction |
+The stage is a fixed 1920 × 1080 canvas, scaled to fit any landscape screen (projector, laptop, tablet,
+phone in landscape). Each slide fits on one screen with no scrolling. On a phone held upright, the slides
+reflow into a single column you can scroll.
+
+## The 25 slides
+
+| # | Slide | Interaction |
 |---|-------|-------------|
-| – | Opening boot sequence | Animated circuit traces converge on the Hind-TechLab chip, UEFI-style POST log |
-| 1 | Welcome | Animated hero, quick jump to the explorer |
-| 2 | What is a motherboard? | Definition, three functions, zoomable classic board diagram |
-| 3 | Anatomy overview | Six building blocks highlighted on a live board map |
-| 4 | Labelled diagram | Inspection lens with adjustable zoom |
-| 5 | **Motherboard explorer** | 17 clickable hotspots, X-ray mode, category filter, guided tour, info panel |
-| 6–15 | Component deep dives | CPU socket (LGA/PGA), EPS 8-pin, ATX 24-pin power-on sequence, multi-phase VRM simulator, PWM fan lab, USB headers, DIMM dual-channel, SATA/IDE/NVMe speed race, PCIe lane explorer, I/O ports |
-| 16 | How components communicate | Animated bus diagram: boot, launch a game, save a file, stream video |
-| 17 | Form factors | Mini-ITX / Micro-ATX / ATX / E-ATX drawn to scale + comparison table |
-| 18 | Case sizes | "Which case fits this board?" + case comparison chart |
-| 19 | Matching activity | Drag-and-drop or tap-to-pair |
-| 20 | Identification challenge | 10 timed rounds on the real board photo |
-| 21 | Quiz | 10 random questions from a 14-question bank, instant feedback, score ring, review |
-| 22 | Summary | Recap + your activity scores |
+| – | Boot screen | Animated POST log on the Hind-TechLab chip, language choice |
+| 1 | Title | 3D-tilt SVG motherboard |
+| 2 | What is a motherboard? | Four roles + isometric PCB layer stack you can explode and inspect |
+| 3 | Six zones | Select a zone and it lights up on the board |
+| 4 | **Motherboard explorer** | 20 clickable parts, category filter, X-ray labels, live signal paths, guided tour |
+| 5–16 | Component lessons | CPU socket (LGA/PGA install steps), VRM buck simulator, ATX 24 / EPS 12V pinouts + power-on timing, chipset architecture, DDR4/DDR5 + channel simulator, PCIe slots to scale + lane bandwidth, M.2 sizes & keys, SATA connectors + speed race, BIOS/UEFI POST simulator & CMOS, fan PWM/tach lab, front-panel & USB headers, rear I/O panel |
+| 17 | How components communicate | Animated packets on a system block diagram (boot, game, save file, stream) |
+| 18 | Form factors | E-ATX / ATX / Micro-ATX / Mini-ITX drawn to scale |
+| 19 | Which case fits? | Board vs case compatibility |
+| 20 | Boot order | Put the power-on sequence in order |
+| 21 | Matching | Drag-and-drop or tap-to-pair |
+| 22 | Identification challenge | 10 timed rounds on the SVG board |
+| 23 | Quiz | 10 random questions from a 16-question bank, instant feedback, score |
+| 24 | Summary | Recap + your activity scores |
+| 25 | References | Specifications and sources |
 
 ## Controls
 
 | Key | Action |
 |-----|--------|
 | `→` / `←`, `PageDown` / `PageUp`, `Space` | Next / previous (arrows follow reading direction in Arabic) |
-| `Home` / `End` | First / last scene |
+| `Home` / `End` | First / last slide |
 | `F` | Full-screen presentation mode |
-| `L` | Switch English ↔ العربية (full RTL) |
+| `L` | English ↔ العربية (full RTL) |
 | `M` | Slide map |
-| `X` | Toggle X-ray on the explorer |
+| `X` | X-ray labels on the explorer |
 | `1`–`4` | Answer quiz options |
 
-Touch: swipe left/right. Deep links: `index.html#5` opens scene 5.
+Touch: swipe left/right. Deep links: `index.html#4` opens slide 4.
 
 ## Project structure
 
 ```
-index.html            entry point and scene markup
-css/style.css         design system, layouts, responsive + RTL rules
-js/data.js            bilingual content: components, hotspots, quiz, activities
-js/fx.js              helpers, circuit-trace background, boot sequence
-js/widgets.js         board stage, deep-dive simulations, data-flow, sizes
-js/activities.js      matching, identification challenge, quiz, recap
-js/app.js             navigation, language, full screen, explorer, lens, overlays
-assets/img/           images extracted from the course slides
-assets/fonts/         self-hosted Orbitron, Space Grotesk, JetBrains Mono, Cairo (SIL OFL)
+index.html          entry point and slide markup
+css/style.css       design system, 16:9 stage, responsive + RTL rules
+js/data.js          bilingual content: lessons, parts, activities, quiz, references
+js/fx.js            helpers, circuit background, boot sequence, bidi handling
+js/board.js         the SVG motherboard (interactive, X-ray, live signals)
+js/widgets.js       per-component simulations and diagrams
+js/activities.js    boot order, matching, identification, quiz, summary
+js/app.js           navigation, scaling, language, full screen, explorer
+assets/fonts/       self-hosted Orbitron, Space Grotesk, JetBrains Mono, Cairo (SIL OFL)
 ```
-
-Hotspot geometry lives in `js/data.js` (`areas`, in the 504 × 596 pixel space of
-`assets/img/board-explorer.jpg`), so components can be added or adjusted without touching the code.

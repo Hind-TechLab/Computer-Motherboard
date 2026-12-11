@@ -4,367 +4,293 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Computer Motherboard · Hind-TechLab</title>
-  <meta name="description" content="Hind-TechLab — an interactive educational experience about computer motherboards: explorer, animated data-flow, activities and quiz. English / العربية.">
+  <meta name="description" content="Hind-TechLab — an interactive 16:9 presentation about computer motherboards with original illustrations, simulations, activities and a quiz. English / العربية.">
   <meta name="theme-color" content="#030b1f">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<!-- Animated circuit background (shared by every scene) -->
 <canvas id="bg" aria-hidden="true"></canvas>
 
-<!-- ============================ BOOT / OPENING ============================ -->
-<div id="boot" role="dialog" aria-label="Hind-TechLab">
-  <canvas id="bootTraces" aria-hidden="true"></canvas>
-  <div class="boot-core">
-    <svg class="boot-chip" viewBox="0 0 220 220" aria-hidden="true">
-      <defs>
-        <linearGradient id="chipG" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#0d2a6b"/><stop offset="1" stop-color="#05122e"/>
-        </linearGradient>
-      </defs>
-      <g class="pins">
-        <path d="M60 30v-22M85 30v-22M110 30v-22M135 30v-22M160 30v-22 M60 190v22M85 190v22M110 190v22M135 190v22M160 190v22 M30 60h-22M30 85h-22M30 110h-22M30 135h-22M30 160h-22 M190 60h22M190 85h22M190 110h22M190 135h22M190 160h22"/>
-      </g>
-      <rect class="chip-body" x="30" y="30" width="160" height="160" rx="14" fill="url(#chipG)"/>
-      <rect class="chip-ring" x="44" y="44" width="132" height="132" rx="8"/>
-      <text x="110" y="122" text-anchor="middle" class="chip-ht">HT</text>
-    </svg>
-    <h1 class="boot-brand" aria-label="Hind-TechLab"><span class="b1">Hind</span><span class="b2">-</span><span class="b3">TechLab</span></h1>
-    <pre class="boot-log" id="bootLog" aria-live="polite"></pre>
-    <div class="boot-bar"><i id="bootBar"></i></div>
-    <button class="btn btn-primary boot-start" id="bootStart" disabled>
-      <span class="en">Power On</span><span class="ar">تشغيل</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M7 6.3a8 8 0 1 0 10 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-    </button>
-    <div class="boot-langs">
-      <button class="chip-btn" data-setlang="en">English</button>
-      <button class="chip-btn" data-setlang="ar">العربية</button>
+<div id="stage">
+  <!-- ======================= BOOT ======================= -->
+  <div id="boot" role="dialog" aria-label="Hind-TechLab">
+    <canvas id="bootTraces" aria-hidden="true"></canvas>
+    <div class="boot-core">
+      <svg class="boot-chip" viewBox="0 0 220 220" aria-hidden="true">
+        <defs><linearGradient id="chipG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d2a6b"/><stop offset="1" stop-color="#05122e"/></linearGradient></defs>
+        <g class="pins"><path d="M60 30v-22M85 30v-22M110 30v-22M135 30v-22M160 30v-22 M60 190v22M85 190v22M110 190v22M135 190v22M160 190v22 M30 60h-22M30 85h-22M30 110h-22M30 135h-22M30 160h-22 M190 60h22M190 85h22M190 110h22M190 135h22M190 160h22"/></g>
+        <rect class="chip-body" x="30" y="30" width="160" height="160" rx="14" fill="url(#chipG)"/>
+        <rect class="chip-ring" x="44" y="44" width="132" height="132" rx="8"/>
+        <text x="110" y="124" text-anchor="middle" class="chip-ht">HT</text>
+      </svg>
+      <h1 class="boot-brand" aria-label="Hind-TechLab"><span class="b1">Hind</span><span class="b2">-</span><span class="b3">TechLab</span></h1>
+      <pre class="boot-log" id="bootLog" aria-live="polite"></pre>
+      <div class="boot-bar"><i id="bootBar"></i></div>
+      <button class="btn btn-primary boot-start" id="bootStart" disabled>
+        <span class="en">Power On</span><span class="ar">تشغيل</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M7 6.3a8 8 0 1 0 10 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="boot-langs"><button class="chip-btn" data-setlang="en">English</button><button class="chip-btn" data-setlang="ar">العربية</button></div>
+      <p class="boot-hint"><span class="en">Press <kbd>Enter</kbd> to start · <kbd>F</kbd> full screen</span><span class="ar">اضغط <kbd>Enter</kbd> للبدء · <kbd>F</kbd> ملء الشاشة</span></p>
     </div>
-    <p class="boot-hint"><span class="en">Press <kbd>Enter</kbd> to start · <kbd>F</kbd> full screen</span><span class="ar">اضغط <kbd>Enter</kbd> للبدء · <kbd>F</kbd> ملء الشاشة</span></p>
+    <button class="boot-skip" id="bootSkip"><span class="en">Skip intro</span><span class="ar">تخطي المقدمة</span></button>
   </div>
-  <button class="boot-skip" id="bootSkip"><span class="en">Skip intro</span><span class="ar">تخطي المقدمة</span></button>
-</div>
 
-<!-- ============================ HUD ============================ -->
-<header class="hud-top">
-  <a class="brand" href="#1" aria-label="Hind-TechLab">
-    <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="7" width="26" height="26" rx="5"/><path d="M13 2v5M20 2v5M27 2v5M13 33v5M20 33v5M27 33v5M2 13h5M2 20h5M2 27h5M33 13h5M33 20h5M33 27h5"/><text x="20" y="24.5" text-anchor="middle">HT</text></svg>
-    <span>Hind-<b>TechLab</b></span>
-  </a>
-  <div class="hud-title" id="hudTitle" aria-live="polite"></div>
-  <nav class="hud-actions" aria-label="Controls">
-    <button class="icon-btn" id="btnLang" title="العربية / English (L)" aria-label="Switch language"><span class="en">ع</span><span class="ar">EN</span></button>
-    <button class="icon-btn" id="btnMap" title="Slide map (M)" aria-label="Slide map">
-      <svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
-    <button class="icon-btn" id="btnFs" title="Full screen (F)" aria-label="Full screen">
-      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-  </nav>
-</header>
+  <!-- ======================= HUD ======================= -->
+  <header class="hud-top">
+    <a class="brand" href="#1" aria-label="Hind-TechLab">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="7" width="26" height="26" rx="5"/><path d="M13 2v5M20 2v5M27 2v5M13 33v5M20 33v5M27 33v5M2 13h5M2 20h5M2 27h5M33 13h5M33 20h5M33 27h5"/><text x="20" y="24.5" text-anchor="middle">HT</text></svg>
+      <span>Hind-<b>TechLab</b></span>
+    </a>
+    <div class="hud-title" id="hudTitle" aria-live="polite"></div>
+    <nav class="hud-actions" aria-label="Controls">
+      <button class="icon-btn" id="btnLang" title="العربية / English (L)" aria-label="Switch language"><span class="en">ع</span><span class="ar">EN</span></button>
+      <button class="icon-btn" id="btnMap" title="Slide map (M)" aria-label="Slide map"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
+      <button class="icon-btn" id="btnFs" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </nav>
+  </header>
 
-<footer class="hud-bottom">
-  <button class="nav-btn" id="btnPrev" aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <div class="trace" id="trace" role="progressbar" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1">
-    <div class="trace-line"><i id="traceFill"></i></div>
-    <div class="trace-nodes" id="traceNodes"></div>
-  </div>
-  <div class="counter" id="counter">01 / 01</div>
-  <button class="nav-btn" id="btnNext" aria-label="Next slide"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-</footer>
+  <footer class="hud-bottom">
+    <button class="nav-btn" id="btnPrev" aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="trace" id="trace" role="progressbar" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1">
+      <div class="trace-line"><i id="traceFill"></i></div>
+      <div class="trace-nodes" id="traceNodes"></div>
+    </div>
+    <div class="counter" id="counter">01 / 01</div>
+    <button class="nav-btn" id="btnNext" aria-label="Next slide"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </footer>
 
-<!-- ============================ SCENES ============================ -->
-<main id="deck">
+  <!-- ======================= SCENES ======================= -->
+  <main id="deck">
 
-  <!-- 1 · HERO -->
-  <section class="scene scene-hero" data-chapter="intro" data-t-en="Welcome" data-t-ar="مرحبًا">
-    <div class="hero-grid">
+    <!-- 1 · TITLE -->
+    <section class="scene s-hero" data-chapter="intro" data-t-en="Welcome" data-t-ar="مرحبًا">
       <div class="hero-copy">
         <p class="eyebrow"><span class="en">Hind-TechLab · Electronics Engineering</span><span class="ar">Hind-TechLab · هندسة الإلكترونيات</span></p>
-        <h1 class="hero-title">
-          <span class="en">Computer<br><em>Motherboard</em></span>
-          <span class="ar">اللوحة الأم<br><em>للحاسوب</em></span>
-        </h1>
-        <p class="lead"><span class="en">Step inside the printed circuit board that connects, powers and coordinates every part of a computer. Explore it, watch data move across it, then test yourself.</span>
-          <span class="ar">ادخل إلى لوحة الدوائر المطبوعة التي تربط كل أجزاء الحاسوب وتغذّيها وتنسّق عملها. استكشفها، وشاهد البيانات وهي تنتقل عبرها، ثم اختبر نفسك.</span></p>
-        <div class="hero-cta">
-          <button class="btn btn-primary" data-go="next"><span class="en">Begin the journey</span><span class="ar">ابدأ الرحلة</span><svg viewBox="0 0 24 24" class="dir-arrow"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-          <button class="btn btn-ghost" data-go="explorer"><span class="en">Jump to the explorer</span><span class="ar">انتقل إلى المستكشف</span></button>
+        <h1 class="hero-title"><span class="en">Computer<br><em>Motherboard</em></span><span class="ar">اللوحة الأم<br><em>للحاسوب</em></span></h1>
+        <p class="lead"><span class="en">Inside the circuit board that powers, connects and coordinates every part of a computer — explore it, run its signals, then prove what you know.</span>
+          <span class="ar">داخل لوحة الدوائر التي تغذّي كل أجزاء الحاسوب وتربطها وتنسّق عملها — استكشفها، وشغّل إشاراتها، ثم أثبت ما تعلّمته.</span></p>
+        <div class="cta">
+          <button class="btn btn-primary" data-go="next"><span class="en">Start the lesson</span><span class="ar">ابدأ الدرس</span><svg viewBox="0 0 24 24" class="dir-arrow"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <button class="btn btn-ghost" data-go="explorer"><span class="en">Open the explorer</span><span class="ar">افتح المستكشف</span></button>
         </div>
-        <ul class="hero-stats">
-          <li><b data-count="17">0</b><span class="en">components</span><span class="ar">مكوّنًا</span></li>
-          <li><b data-count="4">0</b><span class="en">data-flow demos</span><span class="ar">عروض لتدفّق البيانات</span></li>
-          <li><b data-count="3">0</b><span class="en">challenges</span><span class="ar">تحديات</span></li>
+        <ul class="objectives">
+          <li><b>01</b><span class="en">Identify every major motherboard component</span><span class="ar">التعرّف على كل مكوّنات اللوحة الأم الرئيسية</span></li>
+          <li><b>02</b><span class="en">Explain how power and data flow between them</span><span class="ar">شرح تدفّق الطاقة والبيانات بينها</span></li>
+          <li><b>03</b><span class="en">Compare standards, sizes and interfaces</span><span class="ar">مقارنة المعايير والأحجام والواجهات</span></li>
         </ul>
       </div>
       <div class="hero-visual" aria-hidden="true">
-        <div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div>
-        <img class="hero-iso" src="assets/img/icon-board-iso.jpg" alt="">
-        <img class="hero-flat float-a" src="assets/img/icon-board-flat.png" alt="">
-        <img class="hero-sketch float-b" src="assets/img/icon-board-sketch.jpg" alt="">
+        <div class="hero-glow"></div>
+        <div class="hero-board" id="heroBoard"></div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 2 · WHAT IS A MOTHERBOARD -->
-  <section class="scene" data-chapter="intro" data-t-en="What is a motherboard?" data-t-ar="ما هي اللوحة الأم؟">
-    <div class="split">
-      <div>
-        <p class="eyebrow">01 · <span class="en">Definition</span><span class="ar">التعريف</span></p>
-        <h2 class="h2"><span class="en">What is a Computer Motherboard?</span><span class="ar">ما هي اللوحة الأم للحاسوب؟</span></h2>
-        <blockquote class="definition">
-          <span class="en">A <strong>printed circuit board</strong> containing the principal components of a computer or other device, with connectors for other circuit boards to be slotted into.</span>
-          <span class="ar"><strong>لوحة دوائر مطبوعة</strong> تحتوي على المكوّنات الرئيسية للحاسوب أو لأي جهاز آخر، وفيها موصلات لتركيب لوحات دوائر أخرى.</span>
-        </blockquote>
-        <h3 class="h3"><span class="en">Functions</span><span class="ar">الوظائف</span></h3>
-        <div class="fn-cards">
-          <article class="fn-card reveal" style="--d:0">
-            <svg viewBox="0 0 48 48"><circle cx="10" cy="24" r="5"/><circle cx="38" cy="10" r="5"/><circle cx="38" cy="38" r="5"/><path class="flow" d="M15 24h8l10-12M23 24l10 12"/></svg>
-            <h4><span class="en">Connects & enables communication</span><span class="ar">تربط المكوّنات وتتيح التواصل بينها</span></h4>
-            <p><span class="en">Copper traces and buses link the CPU, memory, storage and expansion cards.</span><span class="ar">مسارات نحاسية ونواقل تربط المعالج والذاكرة والتخزين وبطاقات التوسعة.</span></p>
-          </article>
-          <article class="fn-card reveal" style="--d:1">
-            <svg viewBox="0 0 48 48"><path class="bolt" d="M27 4L11 27h11l-3 17 18-25H25z"/></svg>
-            <h4><span class="en">Provides power distribution</span><span class="ar">توزّع الطاقة</span></h4>
-            <p><span class="en">Power from the PSU is routed and regulated for every component.</span><span class="ar">تُوجَّه الطاقة القادمة من المزوّد وتُنظَّم لكل مكوّن.</span></p>
-          </article>
-          <article class="fn-card reveal" style="--d:2">
-            <svg viewBox="0 0 48 48"><rect x="6" y="14" width="10" height="20" rx="2"/><rect x="20" y="14" width="10" height="20" rx="2"/><rect x="34" y="18" width="8" height="12" rx="2"/></svg>
-            <h4><span class="en">Houses connectors & ports</span><span class="ar">تحتوي على الموصلات والمنافذ</span></h4>
-            <p><span class="en">Sockets, slots, headers and rear I/O ports for every device.</span><span class="ar">مقابس وفتحات ورؤوس توصيل ومنافذ خلفية لكل جهاز.</span></p>
-          </article>
+    <!-- 2 · WHAT IS -->
+    <section class="scene" data-chapter="intro" data-t-en="What is a motherboard?" data-t-ar="ما هي اللوحة الأم؟">
+      <div class="grid-2">
+        <div class="col">
+          <p class="eyebrow">01 · <span class="en">Definition</span><span class="ar">التعريف</span></p>
+          <h2 class="h2"><span class="en">What is a motherboard?</span><span class="ar">ما هي اللوحة الأم؟</span></h2>
+          <p class="definition"><span class="en">The motherboard is the computer’s main <strong>printed circuit board (PCB)</strong>. It holds the processor and memory, delivers power to every part, and provides the copper paths and connectors that let all components exchange data.</span>
+            <span class="ar">اللوحة الأم هي <strong>لوحة الدوائر المطبوعة (PCB)</strong> الرئيسية في الحاسوب. تحمل المعالج والذاكرة، وتوصل الطاقة إلى كل جزء، وتوفّر المسارات النحاسية والموصلات التي تتبادل عبرها المكوّنات البيانات.</span></p>
+          <div class="roles">
+            <article class="role"><svg viewBox="0 0 48 48"><circle cx="10" cy="24" r="5"/><circle cx="38" cy="10" r="5"/><circle cx="38" cy="38" r="5"/><path class="flow" d="M15 24h8l10-12M23 24l10 12"/></svg><div><h4><span class="en">Connect</span><span class="ar">الربط</span></h4><p><span class="en">Sockets, slots and headers for every device.</span><span class="ar">مقابس وفتحات ورؤوس توصيل لكل جهاز.</span></p></div></article>
+            <article class="role"><svg viewBox="0 0 48 48"><path class="bolt" d="M27 4L11 27h11l-3 17 18-25H25z"/></svg><div><h4><span class="en">Power</span><span class="ar">الطاقة</span></h4><p><span class="en">Regulates and distributes every voltage.</span><span class="ar">تنظّم كل الجهود وتوزّعها.</span></p></div></article>
+            <article class="role"><svg viewBox="0 0 48 48"><path class="flow" d="M4 16h40M4 24h40M4 32h40"/></svg><div><h4><span class="en">Communicate</span><span class="ar">التواصل</span></h4><p><span class="en">Buses such as PCIe, DDR and DMI carry data.</span><span class="ar">نواقل مثل PCIe وDDR وDMI تنقل البيانات.</span></p></div></article>
+            <article class="role"><svg viewBox="0 0 48 48"><rect x="6" y="14" width="36" height="8" rx="2"/><rect x="6" y="28" width="22" height="8" rx="2"/><path d="M36 26v12M30 32h12"/></svg><div><h4><span class="en">Expand</span><span class="ar">التوسعة</span></h4><p><span class="en">Add GPUs, storage and network cards.</span><span class="ar">أضف بطاقات رسوميات وتخزين وشبكة.</span></p></div></article>
+          </div>
+        </div>
+        <div class="col card visual">
+          <div class="card-head"><h3><span class="en">Inside the PCB · layer stack-up</span><span class="ar">داخل اللوحة · ترتيب الطبقات</span></h3>
+            <button class="chip-btn" id="layersBtn"><span class="en">Explode layers</span><span class="ar">افصل الطبقات</span></button></div>
+          <div class="layers" id="layers"></div>
+          <p class="note" id="layerInfo"></p>
         </div>
       </div>
-      <figure class="media-frame zoomable reveal" style="--d:1">
-        <img src="assets/img/legacy-board-labeled.jpg" alt="Labelled diagram of a classic ATX motherboard showing CPU socket, northbridge, southbridge, PCI and AGP slots, memory slots and connectors" loading="lazy">
-        <figcaption><span class="en">Classic board layout with Northbridge & Southbridge — tap to zoom</span><span class="ar">مخطط لوحة كلاسيكية مع الجسر الشمالي والجنوبي — اضغط للتكبير</span></figcaption>
-      </figure>
-    </div>
-  </section>
+    </section>
 
-  <!-- 3 · ANATOMY OVERVIEW -->
-  <section class="scene" data-chapter="intro" data-t-en="Anatomy of a motherboard" data-t-ar="تشريح اللوحة الأم">
-    <p class="eyebrow">02 · <span class="en">Anatomy</span><span class="ar">التشريح</span></p>
-    <h2 class="h2"><span class="en">Anatomy of a Motherboard</span><span class="ar">تشريح اللوحة الأم</span></h2>
-    <p class="lead narrow"><span class="en">Six building blocks you will find on almost every board. Select one to see where it lives.</span><span class="ar">ستّ وحدات أساسية تجدها في كل لوحة تقريبًا. اختر واحدة لترى موقعها.</span></p>
-    <div class="anatomy">
-      <ol class="anatomy-list" id="anatomyList">
-        <li><button data-anat="cpu"><i>01</i><span class="en">Central Processing Unit (CPU) socket</span><span class="ar">مقبس وحدة المعالجة المركزية (CPU)</span></button></li>
-        <li><button data-anat="dimm"><i>02</i><span class="en">Random Access Memory (RAM) slots</span><span class="ar">فتحات ذاكرة الوصول العشوائي (RAM)</span></button></li>
-        <li><button data-anat="pcie16,pciex1"><i>03</i><span class="en">Expansion slots (PCIe, AGP)</span><span class="ar">فتحات التوسعة (PCIe وAGP)</span></button></li>
-        <li><button data-anat="io"><i>04</i><span class="en">Input/Output ports (USB, HDMI, Ethernet)</span><span class="ar">منافذ الإدخال/الإخراج (USB وHDMI وEthernet)</span></button></li>
-        <li><button data-anat="bios"><i>05</i><span class="en">BIOS/UEFI chip</span><span class="ar">شريحة BIOS/UEFI</span></button></li>
-        <li><button data-anat="cpupwr,atx24"><i>06</i><span class="en">Power connectors</span><span class="ar">موصلات الطاقة</span></button></li>
-      </ol>
-      <div class="anatomy-board">
-        <div class="board-stage mini" id="anatomyBoard"></div>
-        <p class="anatomy-note" id="anatomyNote"></p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4 · LABELLED DIAGRAM -->
-  <section class="scene" data-chapter="intro" data-t-en="Labelled diagram" data-t-ar="المخطط الموضّح">
-    <div class="split split-wide">
-      <div>
-        <p class="eyebrow">03 · <span class="en">Reference diagram</span><span class="ar">المخطط المرجعي</span></p>
-        <h2 class="h2"><span class="en">Anatomy of a Motherboard</span><span class="ar">تشريح اللوحة الأم</span></h2>
-        <p class="lead"><span class="en">A modern Micro-ATX board with its key parts labelled. Move the <b>inspection lens</b> over the photo to read the silkscreen and components up close.</span>
-          <span class="ar">لوحة Micro-ATX حديثة مع تسمية أجزائها الرئيسية. حرّك <b>عدسة الفحص</b> فوق الصورة لقراءة الكتابات والمكوّنات عن قرب.</span></p>
-        <div class="lens-controls">
-          <label><span class="en">Lens zoom</span><span class="ar">تكبير العدسة</span> <input type="range" id="lensZoom" min="1.5" max="4" step="0.5" value="2.5"></label>
+    <!-- 3 · ZONES -->
+    <section class="scene" data-chapter="intro" data-t-en="Board map" data-t-ar="خريطة اللوحة">
+      <div class="grid-2 rev">
+        <div class="col">
+          <p class="eyebrow">02 · <span class="en">Anatomy</span><span class="ar">التشريح</span></p>
+          <h2 class="h2"><span class="en">Six zones of a motherboard</span><span class="ar">ستّ مناطق في اللوحة الأم</span></h2>
+          <p class="lead"><span class="en">Engineers group parts by function and keep fast signals short. Select a zone.</span><span class="ar">يجمع المهندسون القطع حسب وظيفتها ويقصّرون مسارات الإشارات السريعة. اختر منطقة.</span></p>
+          <ol class="zone-list" id="zoneList"></ol>
+          <p class="note" id="zoneNote"></p>
         </div>
-        <button class="btn btn-ghost" data-go="explorer"><span class="en">Open the interactive explorer</span><span class="ar">افتح المستكشف التفاعلي</span></button>
+        <div class="col board-col"><div class="board-host" id="zoneBoard"></div></div>
       </div>
-      <figure class="lens-frame" id="lensFrame">
-        <img src="assets/img/board-labeled.jpg" alt="Micro-ATX motherboard labelled: CPU power connector, VRMs, fan headers, DIMM slots, motherboard power connector, USB 3.0 header, SATA ports, M.2 slots, system panel header, USB 2.0 headers, HD audio header, PCIe x1 slots, CMOS battery, PCIe x16 slot, I/O ports and CPU socket" id="lensImg">
-        <div class="lens" id="lens" aria-hidden="true"></div>
-      </figure>
-    </div>
-  </section>
+    </section>
 
-  <!-- 5 · EXPLORER -->
-  <section class="scene scene-explorer" id="explorer" data-chapter="explore" data-t-en="Motherboard explorer" data-t-ar="مستكشف اللوحة الأم">
-    <div class="explorer">
-      <div class="explorer-left">
-        <p class="eyebrow">04 · <span class="en">Interactive explorer</span><span class="ar">المستكشف التفاعلي</span></p>
-        <h2 class="h2 small"><span class="en">Scan the board</span><span class="ar">افحص اللوحة</span></h2>
-        <div class="explorer-tools">
-          <button class="chip-btn" id="xrayBtn" aria-pressed="false"><span class="en">X-ray: show all</span><span class="ar">أشعة سينية: إظهار الكل</span></button>
-          <button class="chip-btn" id="tourBtn"><span class="en">▶ Guided tour</span><span class="ar">▶ جولة موجّهة</span></button>
+    <!-- 4 · EXPLORER -->
+    <section class="scene" id="explorer" data-chapter="explore" data-t-en="Motherboard explorer" data-t-ar="مستكشف اللوحة الأم">
+      <div class="explorer">
+        <div class="board-col">
+          <div class="board-host" id="explorerBoard"></div>
+          <div class="explorer-bar">
+            <button class="chip-btn" id="xrayBtn" aria-pressed="false"><span class="en">X-ray labels</span><span class="ar">إظهار الأسماء</span></button>
+            <button class="chip-btn" id="liveBtn" aria-pressed="false"><span class="en">Live signals</span><span class="ar">الإشارات الحية</span></button>
+            <button class="chip-btn" id="tourBtn"><span class="en">▶ Guided tour</span><span class="ar">▶ جولة موجّهة</span></button>
+          </div>
         </div>
-        <div class="legend" id="legend"></div>
-        <div class="comp-list" id="compList" role="listbox" aria-label="Components"></div>
+        <aside class="info-panel card" id="infoPanel" aria-live="polite"></aside>
       </div>
-      <div class="board-stage" id="explorerBoard"></div>
-      <aside class="info-panel" id="infoPanel" aria-live="polite"></aside>
-    </div>
-  </section>
+    </section>
 
-  <!-- 6–15 · COMPONENT DEEP DIVES (filled by js/app.js from data.js) -->
-  <section class="scene dive" data-chapter="components" data-comp="cpu" data-widget="socket"></section>
-  <section class="scene dive" data-chapter="components" data-comp="cpupwr" data-widget="eps"></section>
-  <section class="scene dive" data-chapter="components" data-comp="atx24" data-widget="atx24"></section>
-  <section class="scene dive" data-chapter="components" data-comp="vrm" data-widget="vrm"></section>
-  <section class="scene dive" data-chapter="components" data-comp="fan" data-widget="fan"></section>
-  <section class="scene dive" data-chapter="components" data-comp="usb3" data-widget="usb"></section>
-  <section class="scene dive" data-chapter="components" data-comp="dimm" data-widget="dimm"></section>
-  <section class="scene dive" data-chapter="components" data-comp="sata" data-widget="sata"></section>
-  <section class="scene dive" data-chapter="components" data-comp="pcie16" data-widget="pcie"></section>
-  <section class="scene dive" data-chapter="components" data-comp="io" data-widget="io"></section>
+    <!-- 5–16 · TOPICS (generated from js/data.js) -->
+    <section class="scene topic" data-chapter="components" data-topic="cpu"></section>
+    <section class="scene topic" data-chapter="components" data-topic="vrm"></section>
+    <section class="scene topic" data-chapter="components" data-topic="power"></section>
+    <section class="scene topic" data-chapter="components" data-topic="chipset"></section>
+    <section class="scene topic" data-chapter="components" data-topic="memory"></section>
+    <section class="scene topic" data-chapter="components" data-topic="pcie"></section>
+    <section class="scene topic" data-chapter="components" data-topic="m2"></section>
+    <section class="scene topic" data-chapter="components" data-topic="sata"></section>
+    <section class="scene topic" data-chapter="components" data-topic="firmware"></section>
+    <section class="scene topic" data-chapter="components" data-topic="fans"></section>
+    <section class="scene topic" data-chapter="components" data-topic="headers"></section>
+    <section class="scene topic" data-chapter="components" data-topic="io"></section>
 
-  <!-- 16 · DATA FLOW -->
-  <section class="scene" data-chapter="flow" data-t-en="How components communicate" data-t-ar="كيف تتواصل المكوّنات">
-    <div class="flow-head">
-      <div>
-        <p class="eyebrow">05 · <span class="en">Signal flow</span><span class="ar">تدفّق الإشارات</span></p>
-        <h2 class="h2 small"><span class="en">How the components communicate</span><span class="ar">كيف تتواصل المكوّنات فيما بينها</span></h2>
+    <!-- 17 · FLOW -->
+    <section class="scene" data-chapter="flow" data-t-en="How components communicate" data-t-ar="كيف تتواصل المكوّنات">
+      <div class="head-row">
+        <div><p class="eyebrow">03 · <span class="en">Signal flow</span><span class="ar">تدفّق الإشارات</span></p>
+          <h2 class="h2"><span class="en">How the components communicate</span><span class="ar">كيف تتواصل المكوّنات</span></h2></div>
+        <div class="tabs" id="flowScen" role="tablist"></div>
       </div>
-      <div class="flow-scen" id="flowScen" role="tablist"></div>
-    </div>
-    <div class="flow-wrap">
-      <svg id="flowSvg" viewBox="0 0 1000 560" role="img" aria-label="Block diagram of motherboard buses"></svg>
-      <div class="flow-side">
-        <ol class="flow-steps" id="flowSteps"></ol>
-        <div class="flow-ctrl">
-          <button class="btn btn-primary" id="flowPlay"><span class="en">▶ Play</span><span class="ar">▶ تشغيل</span></button>
-          <button class="btn btn-ghost" id="flowStep"><span class="en">Step ›</span><span class="ar">خطوة ‹</span></button>
-        </div>
-        <div class="flow-legend">
-          <span class="lg power"><i></i><span class="en">Power</span><span class="ar">طاقة</span></span>
-          <span class="lg data"><i></i><span class="en">Data bus</span><span class="ar">ناقل بيانات</span></span>
-          <span class="lg sig"><i></i><span class="en">Control signal</span><span class="ar">إشارة تحكّم</span></span>
+      <div class="flow-wrap">
+        <div class="card flow-card"><svg id="flowSvg" viewBox="0 0 1000 560" role="img" aria-label="Block diagram of motherboard buses"></svg></div>
+        <div class="flow-side">
+          <ol class="flow-steps" id="flowSteps"></ol>
+          <div class="flow-ctrl">
+            <button class="btn btn-primary" id="flowPlay"><span class="en">▶ Play</span><span class="ar">▶ تشغيل</span></button>
+            <button class="btn btn-ghost" id="flowStep"><span class="en">Step ›</span><span class="ar">خطوة ‹</span></button>
+          </div>
+          <div class="flow-legend">
+            <span class="lg power"><i></i><span class="en">Power</span><span class="ar">طاقة</span></span>
+            <span class="lg data"><i></i><span class="en">Data bus</span><span class="ar">ناقل بيانات</span></span>
+            <span class="lg sig"><i></i><span class="en">Control</span><span class="ar">تحكّم</span></span>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 17 · FORM FACTORS -->
-  <section class="scene" data-chapter="sizes" data-t-en="Motherboard sizes" data-t-ar="أحجام اللوحات الأم">
-    <p class="eyebrow">06 · <span class="en">Form factors</span><span class="ar">الأشكال القياسية</span></p>
-    <h2 class="h2 small"><span class="en">What size motherboards are there?</span><span class="ar">ما أحجام اللوحات الأم الموجودة؟</span></h2>
-    <p class="lead narrow"><span class="en">Motherboards come in a multitude of form factors, designed to suit all of the different case sizes available. There are four primary form factors: <b>Mini-ITX</b>, <b>Micro-ATX</b>, <b>ATX</b> and <b>E-ATX</b>.</span>
-      <span class="ar">تأتي اللوحات الأم بأشكال قياسية متعددة صُمّمت لتناسب أحجام الصناديق المختلفة. وهناك أربعة أشكال رئيسية: <b>Mini-ITX</b> و<b>Micro-ATX</b> و<b>ATX</b> و<b>E-ATX</b>.</span></p>
-    <div class="ff">
-      <div class="ff-stage">
-        <svg id="ffSvg" viewBox="0 0 360 360" role="img" aria-label="Form factors drawn to scale"></svg>
-        <p class="ff-scale"><span class="en">Drawn to scale · grid = 50 mm</span><span class="ar">مرسومة بمقياس حقيقي · المربع = 50 مم</span></p>
+    <!-- 18 · FORM FACTORS -->
+    <section class="scene" data-chapter="sizes" data-t-en="Motherboard sizes" data-t-ar="أحجام اللوحات الأم">
+      <div class="grid-2">
+        <div class="col">
+          <p class="eyebrow">04 · <span class="en">Form factors</span><span class="ar">الأشكال القياسية</span></p>
+          <h2 class="h2"><span class="en">One standard, four sizes</span><span class="ar">معيار واحد بأربعة أحجام</span></h2>
+          <p class="lead"><span class="en">The ATX family shares mounting holes and rear I/O position, so smaller boards fit larger cases.</span><span class="ar">تتشارك عائلة ATX مواضع ثقوب التثبيت والمنافذ الخلفية، لذا تناسب اللوحاتُ الأصغر الصناديقَ الأكبر.</span></p>
+          <div class="tabs" id="ffTabs"></div>
+          <div class="ff-card card" id="ffCard"></div>
+        </div>
+        <div class="col card visual ff-stage">
+          <svg id="ffSvg" viewBox="0 0 360 360" role="img" aria-label="Form factors drawn to scale"></svg>
+          <p class="note center"><span class="en">Drawn to scale · grid = 50 mm · aligned at the rear I/O corner</span><span class="ar">مرسومة بمقياس حقيقي · المربع = 50 مم · محاذاة عند زاوية المنافذ الخلفية</span></p>
+        </div>
       </div>
-      <div class="ff-side">
-        <div class="ff-tabs" id="ffTabs"></div>
-        <div class="ff-card" id="ffCard"></div>
-        <figure class="media-frame zoomable small-frame"><img src="assets/img/form-factors.jpg" alt="Photos of eATX, Standard-ATX, Micro-ATX and Mini-ITX boards side by side" loading="lazy">
-          <figcaption><span class="en">eATX · Standard-ATX · Micro-ATX · Mini-ITX</span><span class="ar">eATX · ATX القياسية · Micro-ATX · Mini-ITX</span></figcaption></figure>
-      </div>
-    </div>
-    <div class="table-wrap">
-      <table class="data-table" id="ffTable"></table>
-      <p class="footnote"><span class="en">Comparison (based on the original slide 19 table, corrected: the 170 × 170 mm board is <b>Mini-ITX</b>, and Micro-ATX boards offer up to four expansion slots).</span>
-        <span class="ar">مقارنة (مبنية على جدول الشريحة 19 الأصلية بعد التصحيح: اللوحة بمقاس 170 × 170 مم هي <b>Mini-ITX</b>، ولوحات Micro-ATX توفّر حتى أربع فتحات توسعة).</span>
-        <button class="chip-btn" data-lb="assets/img/form-factor-table.png"><span class="en">View original table</span><span class="ar">اعرض الجدول الأصلي</span></button></p>
-    </div>
-  </section>
+    </section>
 
-  <!-- 18 · CASE SIZES -->
-  <section class="scene" data-chapter="sizes" data-t-en="Case size comparison" data-t-ar="مقارنة أحجام الصناديق">
-    <p class="eyebrow">07 · <span class="en">Computer cases</span><span class="ar">صناديق الحاسوب</span></p>
-    <h2 class="h2 small"><span class="en">Computer Case Size Comparison Chart</span><span class="ar">جدول مقارنة أحجام صناديق الحاسوب</span></h2>
-    <div class="cases">
-      <div>
-        <p class="ask"><span class="en">Pick a motherboard — which cases can hold it?</span><span class="ar">اختر لوحة أم — أيّ الصناديق تتسع لها؟</span></p>
-        <div class="ff-tabs" id="caseBoardTabs"></div>
-        <div class="case-row" id="caseRow"></div>
+    <!-- 19 · CASES -->
+    <section class="scene" data-chapter="sizes" data-t-en="Which case fits?" data-t-ar="أي صندوق يناسب؟">
+      <div class="head-row">
+        <div><p class="eyebrow">05 · <span class="en">Computer cases</span><span class="ar">صناديق الحاسوب</span></p>
+          <h2 class="h2"><span class="en">Which case fits the board?</span><span class="ar">أي صندوق يناسب اللوحة؟</span></h2></div>
+        <div class="tabs" id="caseBoardTabs"></div>
       </div>
-      <div class="case-media">
-        <figure class="media-frame zoomable"><img src="assets/img/case-sizes.png" alt="Case sizes: smaller form factor (Mini ITX case), mini tower (Micro ATX case), mid tower (ATX case), full tower (E-ATX case)" loading="lazy">
-          <figcaption><span class="en">Smaller FF · Mini · Mid · Full tower</span><span class="ar">صغير · برج صغير · متوسط · كامل</span></figcaption></figure>
-        <figure class="media-frame zoomable case-front"><img src="assets/img/case-front.jpg" alt="Front of a computer case: CD-ROM, 5.25-inch bay, zip drive, 3.5-inch bay, floppy drive, power button, power light, reset button" loading="lazy">
-          <figcaption><span class="en">Front of a computer case</span><span class="ar">الواجهة الأمامية للصندوق</span></figcaption></figure>
+      <div class="cases">
+        <div class="case-row card" id="caseRow"></div>
+        <div class="card table-card"><table class="data-table" id="caseTable"></table></div>
       </div>
-    </div>
-    <div class="table-wrap"><table class="data-table" id="caseTable"></table>
-      <p class="footnote"><span class="en">* Case-fan counts include fan mounting positions.</span><span class="ar">* يشمل عدد المراوح أماكن تركيب المراوح.</span>
-        <button class="chip-btn" data-lb="assets/img/case-size-table.png"><span class="en">View original chart</span><span class="ar">اعرض الجدول الأصلي</span></button></p></div>
-  </section>
+    </section>
 
-  <!-- 19 · MATCHING -->
-  <section class="scene" data-chapter="practice" data-t-en="Matching activity" data-t-ar="نشاط المطابقة">
-    <div class="act-head">
-      <div>
-        <p class="eyebrow">08 · <span class="en">Activity</span><span class="ar">نشاط</span></p>
-        <h2 class="h2 small"><span class="en">Match the component to its job</span><span class="ar">طابق المكوّن مع وظيفته</span></h2>
-        <p class="hint"><span class="en">Drag a component onto its description — or tap one, then tap the description.</span><span class="ar">اسحب المكوّن إلى وصفه — أو اضغط عليه ثم اضغط على الوصف.</span></p>
+    <!-- 20 · BOOT ORDER -->
+    <section class="scene" data-chapter="practice" data-t-en="Order the boot sequence" data-t-ar="رتّب تسلسل الإقلاع">
+      <div class="head-row">
+        <div><p class="eyebrow">06 · <span class="en">Activity</span><span class="ar">نشاط</span></p>
+          <h2 class="h2"><span class="en">Put the boot sequence in order</span><span class="ar">رتّب تسلسل الإقلاع</span></h2>
+          <p class="hint"><span class="en">Drag the cards, or use the arrows, then check.</span><span class="ar">اسحب البطاقات أو استخدم الأسهم، ثم تحقّق.</span></p></div>
+        <div class="scorebox"><button class="btn btn-primary" id="orderCheck"><span class="en">Check order</span><span class="ar">تحقّق من الترتيب</span></button><button class="chip-btn" id="orderShuffle"><span class="en">↻ Shuffle</span><span class="ar">↻ خلط</span></button></div>
       </div>
-      <div class="scorebox"><b id="matchScore">0</b>/<span id="matchTotal">8</span><button class="chip-btn" id="matchReset"><span class="en">↻ Shuffle</span><span class="ar">↻ خلط</span></button></div>
-    </div>
-    <div class="match">
-      <div class="match-terms" id="matchTerms"></div>
-      <div class="match-defs" id="matchDefs"></div>
-    </div>
-  </section>
+      <ol class="order-list" id="orderList"></ol>
+      <p class="order-msg" id="orderMsg" aria-live="polite"></p>
+    </section>
 
-  <!-- 20 · FIND IT -->
-  <section class="scene" data-chapter="practice" data-t-en="Identification challenge" data-t-ar="تحدّي التعرّف">
-    <div class="act-head">
-      <div>
-        <p class="eyebrow">09 · <span class="en">Challenge</span><span class="ar">تحدٍّ</span></p>
-        <h2 class="h2 small"><span class="en">Identification challenge</span><span class="ar">تحدّي التعرّف على المكوّنات</span></h2>
+    <!-- 21 · MATCHING -->
+    <section class="scene" data-chapter="practice" data-t-en="Matching activity" data-t-ar="نشاط المطابقة">
+      <div class="head-row">
+        <div><p class="eyebrow">07 · <span class="en">Activity</span><span class="ar">نشاط</span></p>
+          <h2 class="h2"><span class="en">Match each part to its job</span><span class="ar">طابق كل قطعة مع وظيفتها</span></h2>
+          <p class="hint"><span class="en">Drag a part onto its description — or tap the part, then the description.</span><span class="ar">اسحب القطعة إلى وصفها — أو اضغط عليها ثم على الوصف.</span></p></div>
+        <div class="scorebox"><b id="matchScore">0</b>/<span id="matchTotal">8</span><button class="chip-btn" id="matchReset"><span class="en">↻ Shuffle</span><span class="ar">↻ خلط</span></button></div>
       </div>
-      <div class="scorebox"><span class="en">Score</span><span class="ar">النتيجة</span> <b id="findScore">0</b> · <span class="en">Round</span><span class="ar">الجولة</span> <b id="findRound">0</b>/10</div>
-    </div>
-    <div class="find">
-      <div class="board-stage" id="findBoard"></div>
-      <div class="find-side">
-        <div class="find-target" id="findTarget"></div>
-        <div class="find-timer"><i id="findTimer"></i></div>
-        <p class="find-msg" id="findMsg" aria-live="assertive"></p>
-        <button class="btn btn-primary" id="findStart"><span class="en">Start challenge</span><span class="ar">ابدأ التحدي</span></button>
-        <p class="hint"><span class="en">10 rounds · find the named part on the board · faster answers score more.</span><span class="ar">10 جولات · حدّد الجزء المطلوب على اللوحة · الإجابة الأسرع تحصل على نقاط أكثر.</span></p>
+      <div class="match"><div class="match-terms" id="matchTerms"></div><div class="match-defs" id="matchDefs"></div></div>
+    </section>
+
+    <!-- 22 · FIND -->
+    <section class="scene" data-chapter="practice" data-t-en="Identification challenge" data-t-ar="تحدّي التعرّف">
+      <div class="find">
+        <div class="board-col"><div class="board-host" id="findBoard"></div></div>
+        <div class="find-side">
+          <p class="eyebrow">08 · <span class="en">Challenge</span><span class="ar">تحدٍّ</span></p>
+          <h2 class="h2"><span class="en">Find it on the board</span><span class="ar">حدّده على اللوحة</span></h2>
+          <div class="scorebox wide"><span class="en">Score</span><span class="ar">النتيجة</span> <b id="findScore">0</b> · <span class="en">Round</span><span class="ar">الجولة</span> <b id="findRound">0</b>/10</div>
+          <div class="find-target card" id="findTarget"></div>
+          <div class="find-timer"><i id="findTimer"></i></div>
+          <p class="find-msg" id="findMsg" aria-live="assertive"></p>
+          <button class="btn btn-primary" id="findStart"><span class="en">Start challenge</span><span class="ar">ابدأ التحدي</span></button>
+          <p class="hint"><span class="en">10 rounds · 15 s each · faster answers score more.</span><span class="ar">10 جولات · 15 ثانية لكل جولة · الإجابة الأسرع نقاطها أكثر.</span></p>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 21 · QUIZ -->
-  <section class="scene" data-chapter="practice" data-t-en="Knowledge quiz" data-t-ar="اختبار المعرفة">
-    <div class="quiz" id="quiz"></div>
-  </section>
+    <!-- 23 · QUIZ -->
+    <section class="scene" data-chapter="practice" data-t-en="Knowledge quiz" data-t-ar="اختبار المعرفة">
+      <div class="quiz" id="quiz"></div>
+    </section>
 
-  <!-- 22 · FINALE -->
-  <section class="scene scene-finale" data-chapter="end" data-t-en="Summary" data-t-ar="الخلاصة">
-    <p class="eyebrow">10 · <span class="en">System ready</span><span class="ar">النظام جاهز</span></p>
-    <h2 class="h2"><span class="en">You can now read a motherboard.</span><span class="ar">أصبحت الآن قادرًا على قراءة اللوحة الأم.</span></h2>
-    <div class="recap" id="recap"></div>
-    <div class="final-scores" id="finalScores"></div>
-    <div class="hero-cta center">
-      <button class="btn btn-primary" data-go="1"><span class="en">↺ Restart</span><span class="ar">↺ من البداية</span></button>
-      <button class="btn btn-ghost" data-go="explorer"><span class="en">Back to explorer</span><span class="ar">العودة إلى المستكشف</span></button>
-    </div>
-    <p class="credit">Hind-TechLab · <span class="en">Educational use</span><span class="ar">للاستخدام التعليمي</span></p>
-  </section>
-</main>
+    <!-- 24 · SUMMARY -->
+    <section class="scene s-final" data-chapter="end" data-t-en="Summary" data-t-ar="الخلاصة">
+      <p class="eyebrow">10 · <span class="en">System ready</span><span class="ar">النظام جاهز</span></p>
+      <h2 class="h2"><span class="en">You can now read a motherboard.</span><span class="ar">أصبحت قادرًا على قراءة اللوحة الأم.</span></h2>
+      <div class="recap" id="recap"></div>
+      <div class="final-scores" id="finalScores"></div>
+      <div class="cta center">
+        <button class="btn btn-primary" data-go="1"><span class="en">↺ Restart</span><span class="ar">↺ من البداية</span></button>
+        <button class="btn btn-ghost" data-go="explorer"><span class="en">Back to the explorer</span><span class="ar">العودة إلى المستكشف</span></button>
+      </div>
+    </section>
 
-<!-- Slide map -->
-<div class="overlay" id="mapOverlay" hidden>
-  <div class="overlay-card">
-    <div class="overlay-head">
-      <h2><span class="en">Slide map</span><span class="ar">خريطة الشرائح</span></h2>
-      <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <!-- 25 · REFERENCES -->
+    <section class="scene" data-chapter="end" data-t-en="References" data-t-ar="المراجع">
+      <p class="eyebrow">11 · <span class="en">Sources</span><span class="ar">المصادر</span></p>
+      <h2 class="h2"><span class="en">Standards & references</span><span class="ar">المعايير والمراجع</span></h2>
+      <p class="lead"><span class="en">Technical values in this lesson follow these public specifications and design guides.</span><span class="ar">تتبع القيم التقنية في هذا الدرس المواصفات وأدلة التصميم المنشورة التالية.</span></p>
+      <div class="refs" id="refs"></div>
+      <p class="credit">Hind-TechLab · <span class="en">All illustrations are original vector artwork created for this lesson.</span><span class="ar">جميع الرسوم أعمال متجهية أصلية أُنشئت لهذا الدرس.</span></p>
+    </section>
+  </main>
+
+  <!-- map -->
+  <div class="overlay" id="mapOverlay" hidden>
+    <div class="overlay-card">
+      <div class="overlay-head"><h2><span class="en">Slide map</span><span class="ar">خريطة الشرائح</span></h2>
+        <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="map-grid" id="mapGrid"></div>
+      <p class="keys"><kbd>←</kbd><kbd>→</kbd> <span class="en">navigate</span><span class="ar">تنقّل</span> · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>F</kbd> <span class="en">full screen</span><span class="ar">ملء الشاشة</span> · <kbd>L</kbd> <span class="en">language</span><span class="ar">اللغة</span> · <kbd>M</kbd> <span class="en">map</span><span class="ar">الخريطة</span></p>
     </div>
-    <div class="map-grid" id="mapGrid"></div>
-    <p class="keys"><kbd>←</kbd><kbd>→</kbd> <span class="en">navigate</span><span class="ar">تنقّل</span> · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>F</kbd> <span class="en">full screen</span><span class="ar">ملء الشاشة</span> · <kbd>L</kbd> <span class="en">language</span><span class="ar">اللغة</span> · <kbd>M</kbd> <span class="en">map</span><span class="ar">الخريطة</span></p>
   </div>
+  <div class="toast" id="toast" role="status"></div>
 </div>
-
-<!-- Lightbox -->
-<div class="overlay lightbox" id="lightbox" hidden>
-  <button class="icon-btn lb-close" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <img id="lbImg" alt="">
-</div>
-
-<div class="toast" id="toast" role="status"></div>
 
 <script src="js/data.js"></script>
 <script src="js/fx.js"></script>
+<script src="js/board.js"></script>
 <script src="js/widgets.js"></script>
 <script src="js/activities.js"></script>
 <script src="js/app.js"></script>

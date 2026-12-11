@@ -1,309 +1,268 @@
-/* Hind-TechLab · presentation controller */
+/* Hind-TechLab · presentation controller: 16:9 stage scaling, navigation, language, explorer, topic slides */
 'use strict';
 
 (function () {
   var MB = window.MB, L = MB.L, $ = MB.$, $$ = MB.$$;
-  var deck = $('#deck'), scenes, cur = -1;
+  var root = document.documentElement, stage = $('#stage'), scenes = [], idx = 0, inited = {};
 
-  var CHAPTERS = {
-    intro: { en: 'Introduction', ar: 'المقدمة' },
-    explore: { en: 'Explore', ar: 'الاستكشاف' },
-    components: { en: 'Components', ar: 'المكوّنات' },
-    flow: { en: 'Communication', ar: 'التواصل' },
-    sizes: { en: 'Sizes', ar: 'الأحجام' },
-    practice: { en: 'Practice', ar: 'التدريب' },
-    end: { en: 'Finish', ar: 'الختام' }
-  };
+  document.body.insertAdjacentHTML('afterbegin', MB.SVG_DEFS);
 
   /* ---------------- language ---------------- */
-  function setLang(l, silent) {
-    var h = document.documentElement;
-    h.lang = l; h.dir = l === 'ar' ? 'rtl' : 'ltr';
+  function setLang(l) {
+    root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr';
     MB.store.set('lang', l);
-    $$('[data-setlang]').forEach(function (b) { b.classList.toggle('on', b.dataset.setlang === l); });
     document.title = l === 'ar' ? 'اللوحة الأم للحاسوب · Hind-TechLab' : 'Computer Motherboard · Hind-TechLab';
     updateHud();
-    if (!silent) MB.toast({ en: 'English', ar: 'العربية' });
   }
   MB.setLang = setLang;
 
-  /* ---------------- navigation ---------------- */
-  function titleOf(s) { return { en: s.dataset.tEn, ar: s.dataset.tAr }; }
-  function go(i, opts) {
-    opts = opts || {};
-    i = Math.max(0, Math.min(scenes.length - 1, i));
-    if (i === cur) return;
-    var prev = scenes[cur], next = scenes[i], back = i < cur;
-    if (prev) {
-      prev.classList.remove('active');
-      leave(prev);
-    }
-    next.classList.toggle('from-left', back);
-    next.scrollTop = 0;
-    void next.offsetWidth;
-    next.classList.add('active');
-    cur = i;
-    deck.classList.remove('sweep'); void deck.offsetWidth; if (!MB.reduced) deck.classList.add('sweep');
-    enter(next);
-    updateHud();
-    if (!opts.noHash) history.replaceState(null, '', '#' + (i + 1));
+  /* ---------------- stage scaling (fit) vs flow ---------------- */
+  function layout() {
+    var w = window.innerWidth, h = window.innerHeight;
+    var flow = (w < 820 && h > w) || w < 520;
+    root.classList.toggle('flow', flow);
+    if (flow) { stage.style.transform = ''; return; }
+    var s = Math.min(w / 1920, h / 1080);
+    stage.style.transform = 'translate(' + ((w - 1920 * s) / 2).toFixed(1) + 'px,' + ((h - 1080 * s) / 2).toFixed(1) + 'px) scale(' + s.toFixed(5) + ')';
   }
-  function step(d) { go(cur + d); }
-  MB.go = go;
+  window.addEventListener('resize', layout);
+  layout();
 
-  function enter(s) {
-    MB.animateBars(s, true);
-    if (s.querySelector('#flowSvg') && MB.flowEnter) setTimeout(MB.flowEnter, 500);
-    $$('[data-count]', s).forEach(countUp);
-  }
-  function leave(s) {
-    if (s.querySelector('#flowSvg') && MB.flowLeave) MB.flowLeave();
-    if (s.querySelector('#findBoard') && MB.findLeave) MB.findLeave();
-    stopTour();
-  }
-  function countUp(el) {
-    var to = +el.dataset.count, t0 = performance.now();
-    (function f(now) { var p = Math.min(1, (now - t0) / 1200); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); })(t0);
-  }
+  /* ---------------- topic slides from data ---------------- */
+  var VT = {
+    socket: { en: 'Interactive · install the CPU', ar: 'تفاعلي · ركّب المعالج' },
+    vrm: { en: 'Simulation · buck converter & phases', ar: 'محاكاة · المحوّل الخافض والأطوار' },
+    power: { en: 'Interactive · pinouts & power-on timing', ar: 'تفاعلي · توزيع الأطراف وتوقيت التشغيل' },
+    chipset: { en: 'Diagram · how the architecture changed', ar: 'مخطط · كيف تغيّرت البنية' },
+    dimm: { en: 'Simulation · memory channels', ar: 'محاكاة · قنوات الذاكرة' },
+    pcie: { en: 'Interactive · slots to scale & lane bandwidth', ar: 'تفاعلي · الفتحات بالمقياس ونطاق المسارات' },
+    m2: { en: 'Interactive · sizes, keys & speed', ar: 'تفاعلي · المقاسات والمفاتيح والسرعة' },
+    sata: { en: 'Interactive · connectors & speed race', ar: 'تفاعلي · الموصلات وسباق السرعة' },
+    firmware: { en: 'Simulation · POST, BIOS vs UEFI', ar: 'محاكاة · POST وBIOS مقابل UEFI' },
+    fan: { en: 'Simulation · 4-wire PWM fan lab', ar: 'محاكاة · مختبر مروحة PWM رباعية الأسلاك' },
+    headers: { en: 'Interactive · header pin maps', ar: 'تفاعلي · خرائط أطراف رؤوس التوصيل' },
+    io: { en: 'Interactive · rear I/O panel', ar: 'تفاعلي · لوحة المنافذ الخلفية' }
+  };
+  $$('.scene.topic').forEach(function (sc, n) {
+    var t = MB.topic(sc.dataset.topic);
+    sc.dataset.tEn = t.name.en; sc.dataset.tAr = t.name.ar;
+    sc.innerHTML = '<div class="topic-grid">' +
+      '<div class="card topic-visual"><div class="card-head"><h3>' + L(VT[t.widget]) + '</h3></div><div class="w-body" data-w="' + t.widget + '"></div></div>' +
+      '<div class="topic-copy"><p class="eyebrow">' + L({ en: 'Component', ar: 'المكوّن' }) + ' ' + String(n + 1).padStart(2, '0') + '/12 · ' + L(MB.CATEGORIES[t.cat]) + '</p>' +
+      '<h2 class="h2">' + L(t.name) + '</h2><p class="topic-fn">' + L(t.fn) + '</p>' +
+      '<div class="tabs topic-tabs" role="tablist">' + [{ en: 'Key points', ar: 'النقاط الأساسية' }, { en: 'How it works', ar: 'كيف يعمل' }, { en: 'In the workshop', ar: 'في الورشة' }].map(function (x, i) { return '<button class="tab' + (i ? '' : ' on') + '" data-pane="' + i + '" role="tab">' + L(x) + '</button>'; }).join('') + '</div>' +
+      '<div class="topic-pane on"><ul class="keylist">' + t.key.map(function (k) { return '<li>' + L(k) + '</li>'; }).join('') + '</ul></div>' +
+      '<div class="topic-pane"><p class="how">' + L(t.how) + '</p></div>' +
+      '<div class="topic-pane"><p class="practice">' + L(t.practice) + '</p></div>' +
+      '<div class="topic-foot"><div class="spec-chips">' + t.spec.map(function (s) { return '<span>' + MB.esc(s) + '</span>'; }).join('') + '</div>' +
+      '<button class="locator" data-loc="' + t.parts[0] + '" aria-label="Show on the board"><div class="loc-board"></div><span class="locator-cap">' + L({ en: 'Find on board ›', ar: 'على اللوحة ‹' }) + '</span></button></div></div></div>';
+    $$('.topic-tabs .tab', sc).forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        $$('.topic-tabs .tab', sc).forEach(function (x) { x.classList.toggle('on', x === tab); });
+        $$('.topic-pane', sc).forEach(function (p, i) { p.classList.toggle('on', i === +tab.dataset.pane); });
+      });
+    });
+    $('.locator', sc).addEventListener('click', function () { openExplorer(t.parts[0]); });
+  });
 
+  scenes = $$('#deck .scene');
+  var total = scenes.length;
+
+  /* ---------------- HUD ---------------- */
+  var nodes = $('#traceNodes');
+  nodes.innerHTML = scenes.map(function (s, i) { return '<button data-i="' + i + '" aria-label="' + (i + 1) + '"></button>'; }).join('');
+  $$('button', nodes).forEach(function (b) { b.addEventListener('click', function () { go(+b.dataset.i); }); });
+  function title(i) { var s = scenes[i]; return MB.lang() === 'ar' ? s.dataset.tAr : s.dataset.tEn; }
   function updateHud() {
-    if (!scenes || cur < 0) return;
-    var s = scenes[cur], t = titleOf(s), ch = CHAPTERS[s.dataset.chapter];
-    $('#hudTitle').innerHTML = L(ch) + ' <span style="opacity:.5">/</span> ' + L(t);
-    $('#counter').textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(scenes.length).padStart(2, '0');
-    $('#traceFill').style.width = (cur / (scenes.length - 1) * 100) + '%';
-    $$('#traceNodes button').forEach(function (b, i) {
-      b.classList.toggle('on', i === cur); b.classList.toggle('done', i < cur);
-      b.dataset.label = MB.T(titleOf(scenes[i]));
-    });
-    var tr = $('#trace'); tr.setAttribute('aria-valuenow', cur + 1); tr.setAttribute('aria-valuemax', scenes.length);
-    tr.setAttribute('aria-valuetext', MB.T(t));
-    $('#btnPrev').disabled = cur === 0; $('#btnNext').disabled = cur === scenes.length - 1;
-    $$('#mapGrid button').forEach(function (b) { b.classList.toggle('on', +b.dataset.i === cur); });
+    if (!scenes.length) return;
+    $('#hudTitle').textContent = title(idx);
+    $('#counter').textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+    $('#traceFill').style.width = (idx / (total - 1) * 100) + '%';
+    $('#trace').setAttribute('aria-valuenow', idx + 1); $('#trace').setAttribute('aria-valuemax', total);
+    $$('button', nodes).forEach(function (b, i) { b.className = i === idx ? 'on' : i < idx ? 'done' : ''; b.setAttribute('data-label', (i + 1) + ' · ' + title(i)); });
+    $('#btnPrev').disabled = idx === 0; $('#btnNext').disabled = idx === total - 1;
+    $('#mapGrid').innerHTML = scenes.map(function (s, i) { return '<button data-map="' + i + '" class="' + (i === idx ? 'on' : '') + '"><b>' + String(i + 1).padStart(2, '0') + '</b>' + MB.esc(title(i)) + '</button>'; }).join('');
   }
 
-  function buildNav() {
-    $('#traceNodes').innerHTML = scenes.map(function (s, i) { return '<button data-i="' + i + '" aria-label="Slide ' + (i + 1) + '"></button>'; }).join('');
-    $('#traceNodes').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) go(+b.dataset.i); });
-    var html = '', last = '';
-    scenes.forEach(function (s, i) {
-      if (s.dataset.chapter !== last) { last = s.dataset.chapter; html += '<div class="ch">' + L(CHAPTERS[last]) + '</div>'; }
-      html += '<button data-i="' + i + '"><i>' + String(i + 1).padStart(2, '0') + '</i>' + L(titleOf(s)) + '</button>';
-    });
-    $('#mapGrid').innerHTML = html;
-    $('#mapGrid').addEventListener('click', function (e) { var b = e.target.closest('button[data-i]'); if (b) { go(+b.dataset.i); closeOverlay($('#mapOverlay')); } });
+  /* ---------------- navigation ---------------- */
+  function go(i, opts) {
+    i = Math.max(0, Math.min(total - 1, i));
+    if (i !== idx && scenes[idx].querySelector('#findBoard') && MB.findLeave) MB.findLeave();
+    scenes.forEach(function (s, k) { s.classList.toggle('active', k === i); s.classList.toggle('prev', k < i); s.setAttribute('aria-hidden', k === i ? 'false' : 'true'); });
+    idx = i;
+    initScene(scenes[i]);
+    updateHud();
+    if (root.classList.contains('flow')) window.scrollTo(0, 0);
+    if (!(opts && opts.noHash)) history.replaceState(null, '', '#' + (i + 1));
+  }
+  MB.go = go;
+  function next() { go(idx + 1); }
+  function prev() { go(idx - 1); }
+  $('#btnNext').addEventListener('click', next);
+  $('#btnPrev').addEventListener('click', prev);
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-go]'); if (!g) return;
+    var v = g.dataset.go;
+    if (v === 'next') next(); else if (v === 'explorer') openExplorer(); else go(+v - 1);
+  });
+
+  /* ---------------- lazy scene initialisation ---------------- */
+  var explorer = null, zoneBoard = null;
+  function initScene(s) {
+    var key = scenes.indexOf(s);
+    if (inited[key]) return; inited[key] = true;
+    var w = $('.w-body', s);
+    if (w && MB.W[w.dataset.w]) MB.W[w.dataset.w](w);
+    var loc = $('.loc-board', s);
+    if (loc) { var lb = MB.mountBoard(loc, { tags: false, label: 'Location on the motherboard' }); lb.select(MB.topic(s.dataset.topic).parts); }
+    if ($('#heroBoard', s)) $('#heroBoard').innerHTML = MB.boardSVG({ cls: 'live', tags: false, label: 'Illustrated motherboard' });
+    if ($('#layers', s)) MB.initLayers();
+    if ($('#zoneBoard', s)) initZones();
+    if ($('#explorerBoard', s)) initExplorer();
+    if ($('#flowSvg', s)) MB.initFlow();
+    if ($('#ffSvg', s)) MB.initSizes();
+    if ($('#caseRow', s)) MB.initCases();
+    if ($('#orderList', s)) MB.initOrder();
+    if ($('#matchTerms', s)) MB.initMatch();
+    if ($('#findBoard', s)) MB.initFind();
+    if ($('#quiz', s)) MB.initQuiz();
   }
 
-  /* ---------------- overlays ---------------- */
-  var lastFocus = null;
-  function openOverlay(o) { lastFocus = document.activeElement; o.hidden = false; var f = o.querySelector('[data-close]'); f && f.focus(); }
-  function closeOverlay(o) { o.hidden = true; lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true }); }
-  function openLightbox(src, alt) { $('#lbImg').src = src; $('#lbImg').alt = alt || ''; openOverlay($('#lightbox')); }
-  MB.openLightbox = openLightbox;
-
-  /* ---------------- fullscreen ---------------- */
-  function toggleFs() {
-    var d = document, el = d.documentElement;
-    if (!(d.fullscreenElement || d.webkitFullscreenElement)) {
-      (el.requestFullscreen || el.webkitRequestFullscreen || function () { MB.toast({ en: 'Full screen not supported on this device', ar: 'ملء الشاشة غير مدعوم على هذا الجهاز' }); }).call(el);
-    } else { (d.exitFullscreen || d.webkitExitFullscreen).call(d); }
+  /* ---------------- zones ---------------- */
+  function initZones() {
+    zoneBoard = MB.mountBoard($('#zoneBoard'), { interactive: true, label: 'Motherboard zones', onPick: function (id) { var z = MB.ZONES.filter(function (z) { return z.parts.indexOf(id) > -1; })[0]; if (z) pickZone(z.id); } });
+    zoneBoard.svg.classList.add('pick');
+    $('#zoneList').innerHTML = MB.ZONES.map(function (z) { return '<li><button data-z="' + z.id + '">' + L(z.name) + '</button></li>'; }).join('');
+    $$('#zoneList button').forEach(function (b) { b.addEventListener('click', function () { pickZone(b.dataset.z); }); });
+    pickZone(MB.ZONES[0].id);
+  }
+  function pickZone(id) {
+    var z = MB.ZONES.filter(function (x) { return x.id === id; })[0];
+    $$('#zoneList button').forEach(function (b) { b.classList.toggle('on', b.dataset.z === id); });
+    zoneBoard.select(z.parts);
+    $$('.tag', zoneBoard.svg).forEach(function (t) { t.classList.toggle('show', z.parts.indexOf(t.dataset.id) > -1); });
+    $('#zoneNote').innerHTML = L(z.text);
   }
 
   /* ---------------- explorer ---------------- */
-  var explorer, selId = null, tourTimer = null, catFilter = null;
+  var exSel = null, exCat = 'all', tour = null;
   function initExplorer() {
-    explorer = MB.boardStage($('#explorerBoard'), { interactive: true, onPick: function (id) { if (id) { stopTour(); select(id); } }, onHover: hoverList, alt: 'Interactive ASRock B560M-HDV Micro-ATX motherboard' });
-    var cats = {}; MB.COMPONENTS.forEach(function (c) { cats[c.cat] = 1; });
-    $('#legend').innerHTML = Object.keys(cats).map(function (k) { return '<button data-cat="' + k + '">' + L(MB.CATEGORIES[k]) + '</button>'; }).join('');
-    $('#compList').innerHTML = MB.COMPONENTS.map(function (c) {
-      return '<button role="option" data-id="' + c.id + '" data-cat="' + c.cat + '"><span>' + L(c.name) + '</span><small>' + c.short + '</small></button>';
-    }).join('');
-    $('#compList').addEventListener('click', function (e) { var b = e.target.closest('[data-id]'); if (b) { stopTour(); select(b.dataset.id); } });
-    $('#compList').addEventListener('pointerover', function (e) { var b = e.target.closest('[data-id]'); $$('.area', explorer.svg).forEach(function (a) { a.classList.toggle('hover', !!b && a.dataset.id === b.dataset.id); }); });
-    $('#compList').addEventListener('pointerleave', function () { $$('.area.hover', explorer.svg).forEach(function (a) { a.classList.remove('hover'); }); });
-    $('#legend').addEventListener('click', function (e) {
-      var b = e.target.closest('[data-cat]'); if (!b) return;
-      catFilter = catFilter === b.dataset.cat ? null : b.dataset.cat;
-      $$('#legend button').forEach(function (x) { x.classList.toggle('on', x.dataset.cat === catFilter); });
-      $$('#compList button').forEach(function (x) { x.classList.toggle('dim', !!catFilter && x.dataset.cat !== catFilter); });
-      if (catFilter) { explorer.select(MB.COMPONENTS.filter(function (c) { return c.cat === catFilter; }).map(function (c) { return c.id; })); selId = null; renderInfo(null, catFilter); }
-      else { explorer.select(selId ? [selId] : []); renderInfo(selId); }
+    explorer = MB.mountBoard($('#explorerBoard'), {
+      interactive: true, live: true, label: 'Interactive motherboard — select a component',
+      onPick: function (id) { if (id) { stopTour(); selectPart(id); } }
     });
+    explorer.svg.classList.add('pick');
     $('#xrayBtn').addEventListener('click', function () { var on = this.getAttribute('aria-pressed') !== 'true'; this.setAttribute('aria-pressed', on); explorer.xray(on); });
-    $('#tourBtn').addEventListener('click', function () { tourTimer ? stopTour() : startTour(); });
-    renderInfo(null);
+    $('#liveBtn').addEventListener('click', function () { var on = this.getAttribute('aria-pressed') !== 'true'; this.setAttribute('aria-pressed', on); explorer.svg.classList.toggle('live', on); });
+    $('#tourBtn').addEventListener('click', function () { if (tour) stopTour(); else startTour(); });
+    renderPanel();
+    if (exSel) selectPart(exSel);
   }
-  function hoverList(id) { $$('#compList button').forEach(function (b) { b.classList.toggle('hover', b.dataset.id === id); }); }
-  function select(id) {
-    selId = id; catFilter = null; $$('#legend button').forEach(function (x) { x.classList.remove('on'); }); $$('#compList button').forEach(function (x) { x.classList.remove('dim'); });
-    explorer.select([id]);
-    $$('#compList button').forEach(function (b) { b.classList.toggle('on', b.dataset.id === id); b.setAttribute('aria-selected', b.dataset.id === id); });
-    var lb = $('#compList [data-id="' + id + '"]'); if (lb && lb.scrollIntoView) lb.scrollIntoView({ block: 'nearest' });
-    renderInfo(id);
-  }
-  MB.exploreSelect = function (id) { var i = scenes.indexOf($('#explorer')); go(i); setTimeout(function () { select(id); }, 350); };
-  function renderInfo(id, cat) {
-    var p = $('#infoPanel');
-    if (cat) {
-      var list = MB.COMPONENTS.filter(function (c) { return c.cat === cat; });
-      p.innerHTML = '<div class="anim-in"><div class="ip-cat">' + L(MB.CATEGORIES[cat]) + '</div><h3 class="ip-name">' + list.length + ' ' + L({ en: 'components', ar: 'مكوّنات' }) + '</h3>' +
-        list.map(function (c) { return '<div class="ip-sec"><h5>' + L(c.name) + '</h5><p>' + L(c.fn) + '</p></div>'; }).join('') + '</div>';
-      return;
+  function visibleParts() { return MB.PARTS.filter(function (p) { return exCat === 'all' || p.cat === exCat; }); }
+  function renderPanel() {
+    var p = exSel && MB.part(exSel), cats = Object.keys(MB.CATEGORIES);
+    var h = '<div class="cat-filter">' + '<button class="chip-btn' + (exCat === 'all' ? ' on' : '') + '" data-cat="all">' + L({ en: 'All', ar: 'الكل' }) + '</button>' +
+      cats.map(function (c) { return '<button class="chip-btn' + (exCat === c ? ' on' : '') + '" data-cat="' + c + '">' + L(MB.CATEGORIES[c]) + '</button>'; }).join('') + '</div>';
+    h += '<div class="part-list">' + MB.PARTS.map(function (x) { return '<button data-part="' + x.id + '" class="' + (x.id === exSel ? 'on' : '') + (exCat !== 'all' && x.cat !== exCat ? ' dim' : '') + '" title="' + MB.esc(x.name.en) + '">' + MB.esc(x.short) + '</button>'; }).join('') + '</div>';
+    if (p) {
+      var t = MB.topic(p.topic);
+      h += '<span class="info-cat">' + L(MB.CATEGORIES[p.cat]) + '</span><h2 class="info-name">' + L(p.name) + '</h2><span class="info-spec">' + MB.esc(p.spec) + '</span>' +
+        '<p class="info-text">' + L(p.info) + '</p><p class="info-fn">' + L(t.fn) + '</p>' +
+        '<div class="info-nav"><button class="chip-btn" data-step="-1">‹ ' + L({ en: 'Previous', ar: 'السابق' }) + '</button><button class="chip-btn" data-step="1">' + L({ en: 'Next', ar: 'التالي' }) + ' ›</button>' +
+        '<span style="flex:1"></span><button class="btn btn-primary" data-lesson="' + p.topic + '">' + L({ en: 'Open the lesson', ar: 'افتح الدرس' }) + ' <svg viewBox="0 0 24 24" class="dir-arrow"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>';
+    } else {
+      h += '<span class="info-cat">' + L({ en: 'Explorer', ar: 'المستكشف' }) + '</span><h2 class="info-name">' + L({ en: 'Select any component', ar: 'اختر أي مكوّن' }) + '</h2>' +
+        '<p class="info-text">' + L({ en: 'Click a part on the board — or use the buttons above. Turn on X-ray to see every label, or start the guided tour.', ar: 'انقر قطعة على اللوحة — أو استخدم الأزرار أعلاه. فعّل «إظهار الأسماء» لرؤية كل التسميات، أو ابدأ الجولة الموجّهة.' }) + '</p>' +
+        '<p class="info-fn">' + L({ en: 'Keyboard: Tab moves between parts, Enter selects. X toggles labels.', ar: 'لوحة المفاتيح: Tab للتنقّل بين القطع وEnter للاختيار. X لإظهار الأسماء.' }) + '</p>';
     }
-    if (!id) {
-      p.innerHTML = '<div class="ip-empty"><div><svg viewBox="0 0 64 64"><circle cx="28" cy="28" r="18"/><path d="M41 41l15 15M28 18v20M18 28h20"/></svg>' +
-        '<p>' + L({ en: 'Select any glowing area on the board, or pick a component from the list.', ar: 'اختر أي منطقة على اللوحة، أو اختر مكوّنًا من القائمة.' }) + '</p>' +
-        '<p class="hint">' + L({ en: 'Tip: turn on X-ray to reveal every hotspot.', ar: 'نصيحة: فعّل الأشعة السينية لإظهار جميع المناطق.' }) + '</p></div></div>';
-      return;
-    }
-    var c = MB.byId(id), idx = MB.COMPONENTS.indexOf(c);
-    var dive = $$('.scene.dive').filter(function (s) { return s.dataset.comp === id || (id === 'usb2' && s.dataset.comp === 'usb3') || (id === 'pciex1' && s.dataset.comp === 'pcie16'); })[0];
-    p.innerHTML = '<div class="anim-in">' +
-      '<div class="ip-cat">' + L(MB.CATEGORIES[c.cat]) + ' · ' + String(idx + 1).padStart(2, '0') + '/' + MB.COMPONENTS.length + '</div>' +
-      '<h3 class="ip-name">' + L(c.name) + '</h3><span class="ip-spec">' + L(c.spec) + '</span>' +
-      '<div class="ip-sec"><h5>' + L({ en: 'Function', ar: 'الوظيفة' }) + '</h5><p>' + L(c.fn) + '</p></div>' +
-      '<div class="ip-sec"><h5>' + L({ en: 'Technical explanation', ar: 'الشرح التقني' }) + '</h5><p>' + L(c.tech) + '</p></div>' +
-      (c.images.length ? '<div class="ip-thumbs">' + c.images.slice(0, 2).map(function (s) { return '<img src="assets/img/' + s + '" alt="' + MB.esc(c.name.en) + '" loading="lazy">'; }).join('') + '</div>' : '') +
-      (dive ? '<button class="btn btn-ghost ip-more" data-dive="' + scenes.indexOf(dive) + '" style="margin-top:12px;padding:.5em 1.1em">' + L({ en: 'Deep dive →', ar: 'تعمّق أكثر ←' }) + '</button>' : '') +
-      '</div>';
+    var panel = $('#infoPanel'); panel.innerHTML = h;
+    $$('[data-cat]', panel).forEach(function (b) { b.addEventListener('click', function () { stopTour(); exCat = b.dataset.cat; exSel = null; renderPanel(); explorer.select(exCat === 'all' ? [] : visibleParts().map(function (x) { return x.id; })); }); });
+    $$('[data-part]', panel).forEach(function (b) { b.addEventListener('click', function () { stopTour(); selectPart(b.dataset.part); }); });
+    $$('[data-step]', panel).forEach(function (b) { b.addEventListener('click', function () { stopTour(); step(+b.dataset.step); }); });
+    var les = $('[data-lesson]', panel); if (les) les.addEventListener('click', function () { stopTour(); openLesson(les.dataset.lesson); });
   }
-  function startTour() {
-    var ids = MB.COMPONENTS.map(function (c) { return c.id; }), k = 0;
-    $('#tourBtn').innerHTML = L({ en: '■ Stop tour', ar: '■ أوقف الجولة' }); $('#tourBtn').classList.add('on');
-    select(ids[0]);
-    tourTimer = setInterval(function () { k++; if (k >= ids.length) { stopTour(); return; } select(ids[k]); }, 4200);
+  function selectPart(id) {
+    exSel = id;
+    var p = MB.part(id); if (exCat !== 'all' && p.cat !== exCat) exCat = 'all';
+    if (explorer) { explorer.select([id]); renderPanel(); }
   }
-  function stopTour() {
-    if (!tourTimer) return; clearInterval(tourTimer); tourTimer = null;
-    $('#tourBtn').innerHTML = L({ en: '▶ Guided tour', ar: '▶ جولة موجّهة' }); $('#tourBtn').classList.remove('on');
+  function step(d) { var v = visibleParts(), i = v.map(function (x) { return x.id; }).indexOf(exSel); selectPart(v[(i + d + v.length) % v.length].id); }
+  function startTour() { exCat = 'all'; $('#tourBtn').classList.add('on'); var order = MB.PARTS.map(function (p) { return p.id; }), k = exSel ? order.indexOf(exSel) : -1; function adv() { k = (k + 1) % order.length; selectPart(order[k]); } adv(); tour = setInterval(function () { if (scenes[idx].id !== 'explorer') return stopTour(); adv(); }, 4200); }
+  function stopTour() { if (tour) { clearInterval(tour); tour = null; $('#tourBtn').classList.remove('on'); } }
+  function openExplorer(id) {
+    var i = scenes.indexOf($('#explorer'));
+    go(i);
+    if (id) selectPart(id);
   }
+  function openLesson(topicId) { var s = $('.scene.topic[data-topic="' + topicId + '"]'); go(scenes.indexOf(s)); }
+  MB.openExplorer = openExplorer;
 
-  /* ---------------- anatomy mini board ---------------- */
-  function initAnatomy() {
-    var st = MB.boardStage($('#anatomyBoard'), { labels: true, scan: true });
-    var NOTES = {
-      bios: { en: 'The BIOS/UEFI firmware lives in a small SPI flash chip. It is not labelled on this board — on the classic diagram (previous slide) it is the “FWH in PLCC” chip.', ar: 'يُخزَّن البرنامج الثابت BIOS/UEFI في شريحة ذاكرة SPI صغيرة. لم تُسمَّ على هذه اللوحة — وفي المخطط الكلاسيكي (الشريحة السابقة) هي الشريحة “FWH in PLCC”.' },
-      'pcie16,pciex1': { en: 'Modern boards use PCIe. AGP was the older dedicated graphics slot (visible on the classic diagram), replaced by PCIe x16.', ar: 'تستخدم اللوحات الحديثة PCIe. أمّا AGP فكانت فتحة الرسوميات القديمة (تظهر في المخطط الكلاسيكي) وحلّت محلّها PCIe x16.' }
-    };
-    $('#anatomyList').addEventListener('click', function (e) {
-      var b = e.target.closest('[data-anat]'); if (!b) return;
-      $$('#anatomyList button').forEach(function (x) { x.classList.toggle('on', x === b); });
-      var key = b.dataset.anat, ids = key.split(',').filter(function (id) { return MB.byId(id); });
-      st.select(ids);
-      $('#anatomyNote').innerHTML = NOTES[key] ? L(NOTES[key]) : ids.map(function (id) { return '<b>' + L(MB.byId(id).name) + '</b> — ' + L(MB.byId(id).fn); }).join('<br>');
-    });
-    $('#anatomyList button').click();
-  }
+  /* ---------------- map overlay ---------------- */
+  var map = $('#mapOverlay');
+  function toggleMap(on) { map.hidden = on === undefined ? !map.hidden : !on; if (!map.hidden) { var b = $('#mapGrid .on'); b && b.focus({ preventScroll: true }); } }
+  $('#btnMap').addEventListener('click', function () { toggleMap(); });
+  map.addEventListener('click', function (e) { if (e.target === map || e.target.closest('[data-close]')) toggleMap(false); var m = e.target.closest('[data-map]'); if (m) { go(+m.dataset.map); toggleMap(false); } });
 
-  /* ---------------- inspection lens ---------------- */
-  function initLens() {
-    var f = $('#lensFrame'), img = $('#lensImg'), lens = $('#lens'), z = 2.5;
-    $('#lensZoom').addEventListener('input', function (e) { z = +e.target.value; });
-    function move(e) {
-      var r = f.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-      if (x < 0 || y < 0 || x > r.width || y > r.height) { f.classList.remove('on'); return; }
-      f.classList.add('on');
-      lens.style.left = x + 'px'; lens.style.top = y + 'px';
-      lens.style.backgroundImage = 'url(' + img.currentSrc + ')';
-      lens.style.backgroundSize = (r.width * z) + 'px ' + (r.height * z) + 'px';
-      var lw = lens.offsetWidth / 2;
-      lens.style.backgroundPosition = (-(x * z - lw)) + 'px ' + (-(y * z - lw)) + 'px';
-    }
-    f.addEventListener('pointermove', move);
-    f.addEventListener('pointerdown', move);
-    f.addEventListener('pointerleave', function () { f.classList.remove('on'); });
-    f.addEventListener('pointerup', function (e) { if (e.pointerType !== 'mouse') f.classList.remove('on'); });
+  /* ---------------- fullscreen ---------------- */
+  function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function toggleFs() {
+    var d = document, el = d.documentElement;
+    if (!isFs()) {
+      var rq = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!rq) { MB.toast({ en: 'Full screen is not supported on this device', ar: 'ملء الشاشة غير مدعوم على هذا الجهاز' }); return; }
+      var p = rq.call(el); if (p && p.catch) p.catch(function () { MB.toast({ en: 'Full screen was blocked by the browser', ar: 'منع المتصفح وضع ملء الشاشة' }); });
+    } else (d.exitFullscreen || d.webkitExitFullscreen).call(d);
   }
+  MB.toggleFs = toggleFs;
+  $('#btnFs').addEventListener('click', toggleFs);
+  function fsIcon() { $('#btnFs').innerHTML = isFs() ? '<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'; setTimeout(layout, 60); }
+  document.addEventListener('fullscreenchange', fsIcon); document.addEventListener('webkitfullscreenchange', fsIcon);
 
-  /* ---------------- input ---------------- */
-  function inField(e) { var t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable); }
-  function bindKeys() {
-    document.addEventListener('keydown', function (e) {
-      if (MB.bootActive && MB.bootActive()) {
-        if (e.key === 'Enter' && !$('#bootStart').disabled) { e.preventDefault(); MB.bootFinish(); }
-        else if (e.key === 'Escape') MB.bootFinish();
-        else if (e.key === 'f' || e.key === 'F') toggleFs();
-        return;
-      }
-      var open = $$('.overlay').filter(function (o) { return !o.hidden; })[0];
-      if (open) { if (e.key === 'Escape') closeOverlay(open); return; }
-      if (inField(e) || e.ctrlKey || e.metaKey || e.altKey) return;
-      var rtl = document.documentElement.dir === 'rtl';
-      switch (e.key) {
-        case 'ArrowRight': e.preventDefault(); step(rtl ? -1 : 1); break;
-        case 'ArrowLeft': e.preventDefault(); step(rtl ? 1 : -1); break;
-        case 'PageDown': e.preventDefault(); step(1); break;
-        case 'PageUp': e.preventDefault(); step(-1); break;
-        case ' ':
-          if (e.target.closest && e.target.closest('button,[role=button],summary,a')) return;
-          e.preventDefault(); step(e.shiftKey ? -1 : 1); break;
-        case 'Home': e.preventDefault(); go(0); break;
-        case 'End': e.preventDefault(); go(scenes.length - 1); break;
-        case 'f': case 'F': toggleFs(); break;
-        case 'l': case 'L': setLang(MB.lang() === 'ar' ? 'en' : 'ar'); break;
-        case 'm': case 'M': openOverlay($('#mapOverlay')); break;
-        case 'x': case 'X': if (scenes[cur].id === 'explorer') $('#xrayBtn').click(); break;
-        default:
-          if (/^[1-9]$/.test(e.key) && scenes[cur].querySelector('.q-opt:not(:disabled)')) {
-            var o = $$('.q-opt', scenes[cur])[+e.key - 1]; o && o.click();
-          }
-      }
-    });
-    /* swipe */
-    var sx = 0, sy = 0, st = 0;
-    deck.addEventListener('touchstart', function (e) { var t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
-    deck.addEventListener('touchend', function (e) {
-      var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-      if (Date.now() - st > 600 || Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * .6) return;
-      if (e.target.closest('.lens-frame,.board-stage,input,.m-term,.pins-grid,#flowSvg,#ffSvg,.table-wrap')) return;
-      var rtl = document.documentElement.dir === 'rtl';
-      step((dx < 0) !== rtl ? 1 : -1);
-    }, { passive: true });
-  }
+  $('#btnLang').addEventListener('click', function () { setLang(MB.lang() === 'ar' ? 'en' : 'ar'); });
+  $$('[data-setlang]').forEach(function (b) { b.addEventListener('click', function () { setLang(b.dataset.setlang); }); });
 
-  function bindClicks() {
-    document.addEventListener('click', function (e) {
-      var g = e.target.closest('[data-go]');
-      if (g) {
-        var v = g.dataset.go;
-        if (v === 'next') step(1); else if (v === 'prev') step(-1);
-        else if (/^\d+$/.test(v)) go(+v - 1); else { var t = document.getElementById(v); if (t) go(scenes.indexOf(t)); }
-        return;
-      }
-      var ex = e.target.closest('[data-explore]'); if (ex) { MB.exploreSelect(ex.dataset.explore); return; }
-      var dv = e.target.closest('[data-dive]'); if (dv) { go(+dv.dataset.dive); return; }
-      var z = e.target.closest('.zoomable img, .ip-thumbs img, .dive-media img');
-      if (z) { openLightbox(z.currentSrc || z.src, z.alt); return; }
-      var zf = e.target.closest('.zoomable'); if (zf && zf.querySelector('img')) { var im = zf.querySelector('img'); openLightbox(im.currentSrc || im.src, im.alt); return; }
-      var lb = e.target.closest('[data-lb]'); if (lb) { openLightbox(lb.dataset.lb, ''); return; }
-      var c = e.target.closest('[data-close]'); if (c) { closeOverlay(c.closest('.overlay')); return; }
-      if (e.target.classList.contains('overlay')) closeOverlay(e.target);
-      var sl = e.target.closest('[data-setlang]'); if (sl) setLang(sl.dataset.setlang);
-    });
-    $('#btnPrev').addEventListener('click', function () { step(-1); });
-    $('#btnNext').addEventListener('click', function () { step(1); });
-    $('#btnLang').addEventListener('click', function () { setLang(MB.lang() === 'ar' ? 'en' : 'ar'); });
-    $('#btnMap').addEventListener('click', function () { openOverlay($('#mapOverlay')); });
-    $('#btnFs').addEventListener('click', toggleFs);
-    window.addEventListener('hashchange', function () { var n = parseInt(location.hash.slice(1), 10); if (n) go(n - 1, { noHash: true }); });
-  }
+  /* ---------------- keyboard ---------------- */
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (MB.bootActive && MB.bootActive()) { if (e.key === 'f' || e.key === 'F') toggleFs(); return; }
+    var rtl = root.dir === 'rtl', k = e.key;
+    if (k === 'Escape') { if (!map.hidden) toggleMap(false); return; }
+    if (!map.hidden) return;
+    if (k === 'ArrowRight') { e.preventDefault(); rtl ? prev() : next(); }
+    else if (k === 'ArrowLeft') { e.preventDefault(); rtl ? next() : prev(); }
+    else if (k === 'PageDown') { e.preventDefault(); next(); }
+    else if (k === 'PageUp') { e.preventDefault(); prev(); }
+    else if (k === ' ' && !(tag === 'button' || e.target.getAttribute('role') === 'button' || e.target.closest('.hit'))) { e.preventDefault(); e.shiftKey ? prev() : next(); }
+    else if (k === 'Home') { e.preventDefault(); go(0); }
+    else if (k === 'End') { e.preventDefault(); go(total - 1); }
+    else if (k === 'f' || k === 'F') toggleFs();
+    else if (k === 'l' || k === 'L') setLang(MB.lang() === 'ar' ? 'en' : 'ar');
+    else if (k === 'm' || k === 'M') toggleMap();
+    else if ((k === 'x' || k === 'X') && scenes[idx].id === 'explorer') $('#xrayBtn').click();
+    else if (/^[1-4]$/.test(k) && $('#quiz', scenes[idx]) && MB.quizKey) MB.quizKey(+k);
+  });
 
-  /* ---------------- boot ---------------- */
-  function init() {
-    var saved = MB.store.get('lang', null) || ((navigator.language || '').slice(0, 2) === 'ar' ? 'ar' : 'en');
-    setLang(saved, true);
-    $$('.scene.dive').forEach(function (s, k) { MB.buildDive(s, k + 1); });
-    scenes = $$('.scene');
-    buildNav();
-    initExplorer(); initAnatomy(); initLens();
-    MB.initFlow(); MB.initSizes(); MB.initMatch(); MB.initFind(); MB.initQuiz(); MB.initFinale();
-    bindKeys(); bindClicks();
-    MB.initBackground();
-    var n = parseInt(location.hash.slice(1), 10);
-    go(n ? n - 1 : 0, { noHash: !n });
-    MB.initBoot(function () {
-      var s = scenes[cur]; s.classList.remove('active'); void s.offsetWidth; s.classList.add('active'); enter(s);
-    });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  /* ---------------- swipe (touch) ---------------- */
+  var tx0 = null, ty0;
+  $('#deck').addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1 || e.target.closest('input, .order-item, .term, .board-host, svg.w-svg')) { tx0 = null; return; }
+    tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY;
+  }, { passive: true });
+  $('#deck').addEventListener('touchend', function (e) {
+    if (tx0 === null) return;
+    var dx = e.changedTouches[0].clientX - tx0, dy = e.changedTouches[0].clientY - ty0; tx0 = null;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) { var fwd = dx < 0; if (root.dir === 'rtl') fwd = !fwd; fwd ? next() : prev(); }
+  }, { passive: true });
+
+  window.addEventListener('hashchange', function () { var n = parseInt(location.hash.slice(1), 10); if (!isNaN(n) && n - 1 !== idx) go(n - 1, { noHash: true }); });
+
+  /* ---------------- start ---------------- */
+  setLang(MB.store.get('lang', 'en'));
+  MB.initFinale();
+  var start = parseInt((location.hash || '').slice(1), 10);
+  go(isNaN(start) ? 0 : start - 1, { noHash: isNaN(start) });
+  MB.initBackground();
+  MB.initBoot(function () { var b = $('#btnNext'); b && b.focus({ preventScroll: true }); });
 })();

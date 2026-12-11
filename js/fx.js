@@ -16,11 +16,14 @@
     return '<' + tag + ' class="en">' + (o.en || '') + '</' + tag + '><' + tag + ' class="ar">' + MB.bidi(o.ar || o.en || '') + '</' + tag + '>';
   };
   /* isolate Latin/number runs inside Arabic text so punctuation & parentheses stay in order */
-  var LATIN = /[+\u2212\u2013]?[A-Za-z0-9](?:[A-Za-z0-9.\/+\u2212\-\u2013\u00d7#_%]| (?=[+\u2212]?[A-Za-z0-9]))*/g;
+  var LATIN = /[+\u2212\u2013]?[A-Za-z0-9](?:[A-Za-z0-9.\/+\u2212\-\u2013\u00d7#_%]| (?=[+\u2212]?[A-Za-z0-9])| [\u2013\u2212\u00d7\u2192=\u00f7\u2248/] (?=[+\u2212]?[A-Za-z0-9]))*/g;
   MB.bidi = function (html) {
     if (!/[\u0600-\u06FF]/.test(html)) return html;
     return String(html).split(/(<[^>]+>)/).map(function (part) {
-      return part.charAt(0) === '<' ? part : part.replace(/\u200e/g, '').replace(LATIN, '<bdi>$&</bdi>');
+      return part.charAt(0) === '<' ? part : part.replace(/\u200e/g, '').replace(LATIN, function (m) {
+        var tail = (m.match(/[.]+$/) || [''])[0];
+        return '<bdi>' + m.slice(0, m.length - tail.length) + '</bdi>' + tail;
+      });
     }).join('');
   };
   MB.T = function (o) { return typeof o === 'string' ? o : (o[MB.lang()] || o.en); };
@@ -176,11 +179,11 @@
     raf = requestAnimationFrame(frame);
 
     var lines = [
-      'HT-UEFI v2.6 · Hind-TechLab Education Platform',
-      'CPU ......... LGA1200 socket detected        [ OK ]',
-      'VRM ......... Vcore 1.20 V stable            [ OK ]',
-      'DRAM ........ DDR4 · dual channel            [ OK ]',
-      'PCIe ........ x16 · x1 · M.2 NVMe            [ OK ]',
+      'HT-UEFI · Hind-TechLab Education Platform',
+      'PSU ......... PWR_OK received                [ OK ]',
+      'VRM ......... Vcore stable                   [ OK ]',
+      'DRAM ........ dual channel trained           [ OK ]',
+      'PCIe ........ x16 GPU · x4 NVMe linked       [ OK ]',
       'SATA ........ 6 Gb/s links ready             [ OK ]',
       'Boot device . MOTHERBOARD.LESSON'
     ];
