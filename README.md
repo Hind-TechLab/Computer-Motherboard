@@ -44,6 +44,14 @@ reflow into a single column you can scroll.
 | 24 | Summary | Recap + your activity scores |
 | 25 | References | Specifications and sources |
 
+## Student handout
+
+`handout.html` is a printable A4 handout built from the same lesson data. It has a cover page with a
+numbered board map and a one-line summary of every component, then one page per component: what it does,
+an everyday comparison, key points, how it works, words to know, workshop tips and space for notes.
+It is available in English and العربية. Open it from the Summary slide, choose a language, then press
+**Print / Save as PDF**. Add `?lang=ar` to the address to open it in Arabic.
+
 ## Controls
 
 | Key | Action |
@@ -69,5 +77,6 @@ js/board.js         the SVG motherboard (interactive, X-ray, live signals)
 js/widgets.js       per-component simulations and diagrams
 js/activities.js    boot order, matching, identification, quiz, summary
 js/app.js           navigation, scaling, language, full screen, explorer
+handout.html        printable student handout (js/handout.js, css/handout.css)
 assets/fonts/       self-hosted Orbitron, Space Grotesk, JetBrains Mono, Cairo (SIL OFL)
 ```

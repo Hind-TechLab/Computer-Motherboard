@@ -194,7 +194,7 @@ MB.TOPICS = [
       { en: 'Each new generation doubles the speed of every lane.', ar: 'كل جيل جديد يضاعف سرعة كل مسار.' }
     ],
     how: [
-      { en: 'Speed per lane, each direction: <b>3.0</b> = 8 GT/s (≈1 GB/s) · <b>4.0</b> = 16 GT/s (≈2 GB/s) · <b>5.0</b> = 32 GT/s (≈4 GB/s).', ar: 'السرعة لكل مسار في كل اتجاه: <b>3.0</b> = ‏8 GT/s (نحو 1 GB/s) · <b>4.0</b> = ‏16 GT/s (نحو 2 GB/s) · <b>5.0</b> = ‏32 GT/s (نحو 4 GB/s).' },
+      { en: 'Speed per lane, each direction: <b>3.0</b> = 8 GT/s ≈ 1 GB/s · <b>4.0</b> = 16 GT/s ≈ 2 GB/s · <b>5.0</b> = 32 GT/s ≈ 4 GB/s.', ar: 'السرعة لكل مسار في كل اتجاه: <b>3.0</b>: ‏8 GT/s ≈ 1 GB/s، و<b>4.0</b>: ‏16 GT/s ≈ 2 GB/s، و<b>5.0</b>: ‏32 GT/s ≈ 4 GB/s.' },
       { en: '128b/130b encoding: every 130 bits sent carry 128 bits of data, so very little speed is lost.', ar: 'ترميز 128b/130b: كل 130 بت مُرسلة تحمل 128 بت بيانات، فلا يضيع إلا القليل من السرعة.' },
       { en: 'The top x16 slot is normally wired to the CPU.', ar: 'تتصل فتحة x16 العليا عادةً بالمعالج.' },
       { en: 'Careful: a lower slot can be full length (x16 physical) but have only 4 lanes wired (x4 electrical), through the chipset. The manual lists the electrical lanes.', ar: 'انتبه: قد تكون الفتحة السفلية كاملة الطول (x16 فيزيائيًا) لكن فيها 4 مسارات موصولة فقط (x4 كهربائيًا) عبر الشريحة. يذكر الدليل عدد المسارات الكهربائية.' }
