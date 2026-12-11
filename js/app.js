@@ -50,10 +50,12 @@
       '<div class="card topic-visual"><div class="card-head"><h3>' + L(VT[t.widget]) + '</h3></div><div class="w-body" data-w="' + t.widget + '"></div></div>' +
       '<div class="topic-copy"><p class="eyebrow">' + L({ en: 'Component', ar: 'المكوّن' }) + ' ' + String(n + 1).padStart(2, '0') + '/12 · ' + L(MB.CATEGORIES[t.cat]) + '</p>' +
       '<h2 class="h2">' + L(t.name) + '</h2><p class="topic-fn">' + L(t.fn) + '</p>' +
-      '<div class="tabs topic-tabs" role="tablist">' + [{ en: 'Key points', ar: 'النقاط الأساسية' }, { en: 'How it works', ar: 'كيف يعمل' }, { en: 'In the workshop', ar: 'في الورشة' }].map(function (x, i) { return '<button class="tab' + (i ? '' : ' on') + '" data-pane="' + i + '" role="tab">' + L(x) + '</button>'; }).join('') + '</div>' +
-      '<div class="topic-pane on"><ul class="keylist">' + t.key.map(function (k) { return '<li>' + L(k) + '</li>'; }).join('') + '</ul></div>' +
-      '<div class="topic-pane"><p class="how">' + L(t.how) + '</p></div>' +
-      '<div class="topic-pane"><p class="practice">' + L(t.practice) + '</p></div>' +
+      '<div class="tabs topic-tabs" role="tablist">' + [{ en: 'Key points', ar: 'النقاط الأساسية' }, { en: 'How it works', ar: 'كيف يعمل' }, { en: 'Words to know', ar: 'مصطلحات' }, { en: 'In the workshop', ar: 'في الورشة' }].map(function (x, i) { return '<button class="tab' + (i ? '' : ' on') + '" data-pane="' + i + '" role="tab">' + L(x) + '</button>'; }).join('') + '</div>' +
+      '<div class="topic-pane on"><ul class="keylist">' + t.key.map(function (k) { return '<li>' + L(k) + '</li>'; }).join('') + '</ul>' +
+        '<div class="easy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><div><b>' + L({ en: 'Think of it like this', ar: 'تخيّلها هكذا' }) + '</b><p>' + L(t.easy) + '</p></div></div></div>' +
+      '<div class="topic-pane"><ol class="steps">' + t.how.map(function (h) { return '<li>' + L(h) + '</li>'; }).join('') + '</ol></div>' +
+      '<div class="topic-pane"><dl class="terms">' + t.terms.map(function (d) { return '<div><dt>' + MB.esc(d.t) + '</dt><dd>' + L(d) + '</dd></div>'; }).join('') + '</dl></div>' +
+      '<div class="topic-pane"><ul class="tips">' + t.tips.map(function (d) { return '<li class="' + (d.w ? 'warn' : 'ok') + '">' + L(d) + '</li>'; }).join('') + '</ul></div>' +
       '<div class="topic-foot"><div class="spec-chips">' + t.spec.map(function (s) { return '<span>' + MB.esc(s) + '</span>'; }).join('') + '</div>' +
       '<button class="locator" data-loc="' + t.parts[0] + '" aria-label="Show on the board"><div class="loc-board"></div><span class="locator-cap">' + L({ en: 'Find on board ›', ar: 'على اللوحة ‹' }) + '</span></button></div></div></div>';
     $$('.topic-tabs .tab', sc).forEach(function (tab) {
